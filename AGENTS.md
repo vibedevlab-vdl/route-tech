@@ -181,6 +181,19 @@ Addressed empty and dead space across desktop, laptop, and mobile viewports to p
 6. **Balanced Settings View:**
    - Grouped settings into two equal-height parallel column containers (`.settings-col`), eliminating vertical whitespace imbalance between the profile form and preferences.
 
+---
+
+## 8. Dashboard Hero Layout & Card Badge Refinement (Oct 28, 2026)
+
+1. **Dashboard Hero Layout:**
+   - Reverted `.hero` from the enclosed dark box/card back to the original open, borderless, full-bleed studio canvas where photography seamlessly fades into the dark page background.
+   - Removed telemetry pill strips from the hero section to keep the hero presentation clean and spacious.
+
+2. **Equipment Card "Needs Verification" Removal:**
+   - In `assets/js/ui.js` (`equipmentCard()`), eliminated the `badge(d.verification)` ("Needs verification") pill from product cards across the Dashboard and Library, displaying only brand, model, category, and port counts for a clean aesthetic.
+   - Seed catalog definitions retain their underlying contract in `app/seeds.php` without cluttering the client-facing UI.
+
+
 
 
 
