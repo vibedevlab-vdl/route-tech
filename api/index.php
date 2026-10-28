@@ -12,7 +12,7 @@ try {
     if(in_array($method,['POST','PUT','PATCH','DELETE'],true))rt_check_csrf();
     if($route==='bootstrap'&&$method==='GET') {
         $user=rt_current_user();$catalog=rt_catalog($user);
-        rt_json(['user'=>$user,'csrf'=>rt_csrf(),'catalog'=>$catalog,'categories'=>rt_categories($catalog),'templates'=>rt_templates(),'settings'=>['brand'=>rt_db()->query("SELECT value FROM settings WHERE key='brand'")->fetchColumn()],'adminAvailable'=>(int)rt_db()->query('SELECT COUNT(*) FROM users')->fetchColumn()===0]);
+        rt_json(['user'=>$user,'csrf'=>rt_csrf(),'catalog'=>$catalog,'categories'=>rt_categories($catalog),'templates'=>rt_templates(),'settings'=>['brand'=>rt_db()->query("SELECT value FROM settings WHERE `key`='brand'")->fetchColumn()],'adminAvailable'=>(int)rt_db()->query('SELECT COUNT(*) FROM users')->fetchColumn()===0]);
     }
     if($route==='auth/register'&&$method==='POST')rt_json(rt_register(rt_body()),201);
     if($route==='auth/login'&&$method==='POST')rt_json(rt_login(rt_body()));

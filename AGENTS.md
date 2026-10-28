@@ -99,6 +99,7 @@ When Codex runs in this repository:
    php tests/domain.php
    php tests/domain_exports.php
    php tests/http_security.php
+   php tests/mysql_verification.php
    ```
 2. **Review git changes:**
    ```bash
@@ -106,3 +107,27 @@ When Codex runs in this repository:
    git diff
    ```
 3. **Continue with any requested enhancements**, such as additional device definitions, custom cabling rules, or styling refinements.
+
+---
+
+## 5. MySQL / MariaDB & phpMyAdmin Database Integration (Oct 28, 2026)
+
+* **Database Name:** `routetech_db`
+* **phpMyAdmin Web UI:** `http://localhost/phpmyadmin/` (Select `routetech_db`)
+* **Default Credentials (XAMPP):** Host: `127.0.0.1:3306`, User: `root`, Password: `` (empty).
+* **Dual-Driver Architecture:**
+  - Config file: `app/config.php` returns configuration based on environment.
+  - Web requests running through Apache XAMPP connect directly to MySQL `routetech_db`.
+  - When `ROUTETECH_DATA_DIR` is set (e.g. during test runs in `tests/http_security.php`), the backend automatically routes to SQLite for process isolation, preventing test pollution of the live database.
+* **SQL Schema & Backup Dump:**
+  - `database/schema.sql`: Full DDL schema for all tables (`users`, `catalog`, `projects`, `project_definitions`, `templates`, `assets`, `settings`, `login_attempts`, `audit`).
+  - `database/routetech.sql`: Complete MariaDB dump containing the schema, 40 seeded AV equipment definitions, and 5 studio project templates ready for immediate import in phpMyAdmin.
+* **SQL Compatibility Fixes:**
+  - Backticked `` `key` `` reserved word across settings queries (`app/catalog.php`, `api/index.php`).
+  - Replaced SQLite-specific `ORDER BY rowid` with portable `ORDER BY id` in `app/catalog.php` and `app/projects.php`.
+  - Added driver-aware upsert logic in `app/auth.php` for `login_attempts` (`ON CONFLICT` for SQLite, `SELECT` + `UPDATE`/`INSERT` for MySQL).
+* **Verification Test:**
+  ```bash
+  php tests/mysql_verification.php
+  ```
+

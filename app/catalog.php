@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 function rt_catalog(?array $user = null): array {
-    $q=rt_db()->prepare('SELECT definition FROM catalog WHERE owner_id IS NULL OR owner_id=? ORDER BY rowid');$q->execute([$user['id']??null]);
+    $q=rt_db()->prepare('SELECT definition FROM catalog WHERE owner_id IS NULL OR owner_id=? ORDER BY id');$q->execute([$user['id']??null]);
     return array_map(fn($row)=>json_decode($row['definition'],true,64,JSON_THROW_ON_ERROR),$q->fetchAll());
 }
 function rt_categories(array $catalog): array { $categories=array_values(array_unique(array_column($catalog,'category')));sort($categories,SORT_NATURAL|SORT_FLAG_CASE);return $categories; }
@@ -141,4 +141,4 @@ function rt_admin_role(string $id,array $body): array {
     $admin=rt_require_admin();$role=$body['role']??null;if(!in_array($role,['admin','user'],true))rt_fail(422,'Role must be admin or user.');
     return rt_transaction(function(PDO $db)use($id,$role,$admin){$q=$db->prepare('SELECT * FROM users WHERE id=?');$q->execute([$id]);$row=$q->fetch();if(!$row)rt_fail(404,'User not found.');if($role==='user'&&($id===$admin['id']||($row['role']==='admin'&&(int)$db->query("SELECT COUNT(*) FROM users WHERE role='admin'")->fetchColumn()<=1)))rt_fail(409,'You cannot demote yourself or the last administrator.');$db->prepare('UPDATE users SET role=? WHERE id=?')->execute([$role,$id]);$row['role']=$role;rt_audit('admin.role.'.$role,$id);return ['user'=>rt_user_public($row)];});
 }
-function rt_admin_settings(array $body): array { rt_require_admin();$brand=rt_text($body['brand']??null,'Brand name',60,true);rt_db()->prepare("UPDATE settings SET value=? WHERE key='brand'")->execute([$brand]);rt_audit('admin.settings');return ['settings'=>['brand'=>$brand]]; }
+function rt_admin_settings(array $body): array { rt_require_admin();$brand=rt_text($body['brand']??null,'Brand name',60,true);rt_db()->prepare("UPDATE settings SET value=? WHERE `key`='brand'")->execute([$brand]);rt_audit('admin.settings');return ['settings'=>['brand'=>$brand]]; }

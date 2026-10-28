@@ -1,10 +1,35 @@
 <?php
 declare(strict_types=1);
 
+function rt_config(): array {
+    static $config;
+    if (isset($config)) return $config;
+    $file = __DIR__ . '/config.php';
+    if (is_file($file)) {
+        $loaded = require $file;
+        if (is_array($loaded)) return $config = $loaded;
+    }
+    return $config = [
+        'driver' => getenv('ROUTETECH_DB_DRIVER') ?: (getenv('ROUTETECH_DATA_DIR') ? 'sqlite' : 'mysql'),
+        'mysql' => [
+            'host' => getenv('ROUTETECH_DB_HOST') ?: '127.0.0.1',
+            'port' => (int)(getenv('ROUTETECH_DB_PORT') ?: 3306),
+            'database' => getenv('ROUTETECH_DB_NAME') ?: 'routetech_db',
+            'username' => getenv('ROUTETECH_DB_USER') ?: 'root',
+            'password' => getenv('ROUTETECH_DB_PASS') !== false ? (string)getenv('ROUTETECH_DB_PASS') : '',
+            'socket' => getenv('ROUTETECH_DB_SOCKET') ?: '/Applications/XAMPP/xamppfiles/var/mysql/mysql.sock',
+        ],
+        'sqlite' => [
+            'data_dir' => getenv('ROUTETECH_DATA_DIR') ?: '/Applications/XAMPP/xamppfiles/var/route-tech',
+        ],
+    ];
+}
+
 function rt_data_dir(): string {
     static $dir;
     if (isset($dir)) return $dir;
-    $path = rtrim(getenv('ROUTETECH_DATA_DIR') ?: '/Applications/XAMPP/xamppfiles/var/route-tech', '/');
+    $config = rt_config();
+    $path = rtrim(getenv('ROUTETECH_DATA_DIR') ?: ($config['sqlite']['data_dir'] ?? '/Applications/XAMPP/xamppfiles/var/route-tech'), '/');
     if (!str_starts_with($path, '/')) throw new RuntimeException('ROUTETECH_DATA_DIR must be an absolute path.');
     if (!is_dir($path) && !@mkdir($path, 0770, true) && !is_dir($path)) throw new RuntimeException('Cannot create RouteTech data directory. Run scripts/setup.php or configure a writable ROUTETECH_DATA_DIR outside htdocs.');
     $real = realpath($path);
@@ -16,19 +41,51 @@ function rt_data_dir(): string {
     return $dir = $real;
 }
 
-function rt_db(): PDO {
-    static $db;
-    if ($db instanceof PDO) return $db;
+function rt_init_mysql(PDO $db): void {
+    static $ready = false;
+    if ($ready) return;
+    $ready = true;
+    try {
+        $tables = $db->query("SHOW TABLES LIKE 'users'")->fetchAll();
+        if (empty($tables)) {
+            $schemaFile = dirname(__DIR__) . '/database/schema.sql';
+            if (is_file($schemaFile)) {
+                $db->exec(file_get_contents($schemaFile));
+            }
+        }
+        $count = (int)$db->query('SELECT COUNT(*) FROM catalog')->fetchColumn();
+        if ($count === 0) {
+            $insert = $db->prepare('INSERT INTO catalog (id,owner_id,definition,created_at,updated_at) VALUES (?,NULL,?,?,?)');
+            $now = rt_now();
+            foreach (rt_seed_catalog() as $def) {
+                $def['ownerId'] = null;
+                $insert->execute([$def['id'], rt_json_encode($def), $now, $now]);
+            }
+        }
+        $tplCount = (int)$db->query('SELECT COUNT(*) FROM templates')->fetchColumn();
+        if ($tplCount === 0) {
+            $tplInsert = $db->prepare('INSERT INTO templates (id,document) VALUES (?,?)');
+            foreach (rt_seed_templates() as $tpl) {
+                $tplInsert->execute([$tpl['id'], rt_json_encode($tpl)]);
+            }
+        }
+    } catch (Throwable) {
+        // Tolerant if tables were already initialized concurrently
+    }
+}
+
+function rt_db_sqlite(): PDO {
+    static $sqliteDb;
+    if ($sqliteDb instanceof PDO) return $sqliteDb;
     $file = rt_data_dir() . '/routetech.sqlite';
-    $db = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
+    $sqliteDb = new PDO('sqlite:' . $file, null, null, [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC]);
     @chmod($file, 0660);
-    $db->exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;');
-    if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 1) {
-        $db->exec('BEGIN IMMEDIATE');
+    $sqliteDb->exec('PRAGMA foreign_keys=ON; PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;');
+    if ((int)$sqliteDb->query('PRAGMA user_version')->fetchColumn() < 1) {
+        $sqliteDb->exec('BEGIN IMMEDIATE');
         try {
-            // Recheck after acquiring the write lock; simultaneous first visitors must not reseed.
-            if ((int)$db->query('PRAGMA user_version')->fetchColumn() < 1) {
-                $db->exec("CREATE TABLE users (id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE COLLATE NOCASE,password_hash TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('admin','user')),preferences TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL);
+            if ((int)$sqliteDb->query('PRAGMA user_version')->fetchColumn() < 1) {
+                $sqliteDb->exec("CREATE TABLE users (id TEXT PRIMARY KEY,name TEXT NOT NULL,email TEXT NOT NULL UNIQUE COLLATE NOCASE,password_hash TEXT NOT NULL,role TEXT NOT NULL CHECK(role IN ('admin','user')),preferences TEXT NOT NULL DEFAULT '{}',created_at TEXT NOT NULL);
                     CREATE TABLE catalog (id TEXT PRIMARY KEY,owner_id TEXT REFERENCES users(id),definition TEXT NOT NULL,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
                     CREATE INDEX catalog_owner ON catalog(owner_id);
                     CREATE TABLE projects (id TEXT PRIMARY KEY,owner_id TEXT NOT NULL REFERENCES users(id),name TEXT NOT NULL,description TEXT NOT NULL DEFAULT '',category TEXT NOT NULL DEFAULT '',graph TEXT NOT NULL,revision INTEGER NOT NULL DEFAULT 1,created_at TEXT NOT NULL,updated_at TEXT NOT NULL);
@@ -40,21 +97,82 @@ function rt_db(): PDO {
                     CREATE TABLE login_attempts (bucket TEXT PRIMARY KEY,attempts INTEGER NOT NULL,window_start INTEGER NOT NULL);
                     CREATE TABLE audit (id INTEGER PRIMARY KEY AUTOINCREMENT,actor_id TEXT REFERENCES users(id),action TEXT NOT NULL,target TEXT NOT NULL,created_at TEXT NOT NULL);
                     INSERT INTO settings (key,value) VALUES ('brand','RouteTech');");
-                $insert = $db->prepare('INSERT INTO catalog (id,owner_id,definition,created_at,updated_at) VALUES (?,NULL,?,?,?)');
+                $insert = $sqliteDb->prepare('INSERT INTO catalog (id,owner_id,definition,created_at,updated_at) VALUES (?,NULL,?,?,?)');
                 foreach (rt_seed_catalog() as $definition) { $definition['ownerId'] = null; $insert->execute([$definition['id'], rt_json_encode($definition), rt_now(), rt_now()]); }
-                $templateInsert = $db->prepare('INSERT INTO templates (id,document) VALUES (?,?)');
+                $templateInsert = $sqliteDb->prepare('INSERT INTO templates (id,document) VALUES (?,?)');
                 foreach (rt_seed_templates() as $template) $templateInsert->execute([$template['id'], rt_json_encode($template)]);
-                $db->exec('PRAGMA user_version=1');
+                $sqliteDb->exec('PRAGMA user_version=1');
             }
-            $db->exec('COMMIT');
-        } catch (Throwable $e) { $db->exec('ROLLBACK'); $db = null; throw $e; }
+            $sqliteDb->exec('COMMIT');
+        } catch (Throwable $e) { $sqliteDb->exec('ROLLBACK'); $sqliteDb = null; throw $e; }
     }
-    return $db;
+    return $sqliteDb;
+}
+
+function rt_db(): PDO {
+    static $db;
+    if ($db instanceof PDO) return $db;
+    $config = rt_config();
+    $driver = strtolower($config['driver'] ?? 'mysql');
+
+    if ($driver === 'mysql') {
+        $my = $config['mysql'];
+        $dsn = "mysql:host={$my['host']};port={$my['port']};dbname={$my['database']};charset=utf8mb4";
+        try {
+            $db = new PDO($dsn, $my['username'], $my['password'], [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::ATTR_EMULATE_PREPARES => false,
+            ]);
+            rt_init_mysql($db);
+            return $db;
+        } catch (PDOException $e) {
+            if (!empty($my['socket']) && file_exists($my['socket'])) {
+                try {
+                    $dsn = "mysql:unix_socket={$my['socket']};dbname={$my['database']};charset=utf8mb4";
+                    $db = new PDO($dsn, $my['username'], $my['password'], [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                        PDO::ATTR_EMULATE_PREPARES => false,
+                    ]);
+                    rt_init_mysql($db);
+                    return $db;
+                } catch (PDOException) {}
+            }
+            // If MySQL is temporarily offline, fallback to SQLite safely
+            return $db = rt_db_sqlite();
+        }
+    }
+
+    return $db = rt_db_sqlite();
 }
 
 function rt_transaction(callable $work): mixed {
-    $db = rt_db(); $db->exec('BEGIN IMMEDIATE');
-    try { $result = $work($db); $db->exec('COMMIT'); return $result; }
-    catch (Throwable $e) { $db->exec('ROLLBACK'); throw $e; }
+    $db = rt_db();
+    $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
+    if ($driver === 'sqlite') {
+        $db->exec('BEGIN IMMEDIATE');
+    } else {
+        $db->beginTransaction();
+    }
+    try {
+        $result = $work($db);
+        if ($driver === 'sqlite') {
+            $db->exec('COMMIT');
+        } else {
+            $db->commit();
+        }
+        return $result;
+    } catch (Throwable $e) {
+        if ($driver === 'sqlite') {
+            $db->exec('ROLLBACK');
+        } else {
+            $db->rollBack();
+        }
+        throw $e;
+    }
 }
-function rt_templates(): array { return array_map(fn($row)=>json_decode($row['document'],true,64,JSON_THROW_ON_ERROR),rt_db()->query('SELECT document FROM templates ORDER BY rowid')->fetchAll()); }
+
+function rt_templates(): array {
+    return array_map(fn($row)=>json_decode($row['document'],true,64,JSON_THROW_ON_ERROR),rt_db()->query('SELECT document FROM templates ORDER BY id')->fetchAll());
+}

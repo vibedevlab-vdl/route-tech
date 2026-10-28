@@ -8,7 +8,7 @@ function rt_project(string $id, ?array $user = null): array {
     $user ??= rt_require_user(); $q=rt_db()->prepare('SELECT * FROM projects WHERE id=? AND owner_id=?');$q->execute([$id,$user['id']]);$row=$q->fetch();
     if (!$row) rt_fail(404,'Project not found.'); return rt_project_row($row);
 }
-function rt_projects(): array { $user=rt_require_user();$q=rt_db()->prepare('SELECT * FROM projects WHERE owner_id=? ORDER BY updated_at DESC,rowid DESC');$q->execute([$user['id']]);return array_map('rt_project_row',$q->fetchAll()); }
+function rt_projects(): array { $user=rt_require_user();$q=rt_db()->prepare('SELECT * FROM projects WHERE owner_id=? ORDER BY updated_at DESC,id DESC');$q->execute([$user['id']]);return array_map('rt_project_row',$q->fetchAll()); }
 function rt_graph(mixed $graph, array $catalog): array {
     if (!is_array($graph) || ($graph['schemaVersion']??null)!==1 || !isset($graph['devices'],$graph['cables'],$graph['room']) || !is_array($graph['devices']) || !array_is_list($graph['devices']) || !is_array($graph['cables']) || !array_is_list($graph['cables']) || !is_array($graph['room'])) rt_fail(422,'Invalid graph schema. Expected schemaVersion 1, devices, cables, and room.');
     if (count($graph['devices'])>500 || count($graph['cables'])>1500) rt_fail(422,'Project limit: 500 devices and 1,500 cables.');

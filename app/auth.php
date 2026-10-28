@@ -41,9 +41,31 @@ function rt_auth_check_limit(string $email): void {
     foreach (rt_auth_buckets($email) as $bucket=>$limit) { $q->execute([$bucket]);$row=$q->fetch();if ($row && (int)$row['window_start']>time()-900 && (int)$row['attempts'] >= $limit) {header('Retry-After: 900');rt_fail(429,'Too many failed attempts. Try again in 15 minutes.');} }
 }
 function rt_auth_failed(string $email): void {
-    $q=rt_db()->prepare('INSERT INTO login_attempts(bucket,attempts,window_start) VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN window_start < ? THEN 1 ELSE attempts+1 END,window_start=CASE WHEN window_start < ? THEN excluded.window_start ELSE window_start END');
-    foreach(rt_auth_buckets($email) as $bucket=>$limit) $q->execute([$bucket,time(),time()-900,time()-900]);
-    rt_db()->prepare('DELETE FROM login_attempts WHERE window_start < ?')->execute([time()-86400]);
+    $now = time();
+    $window = 900;
+    $db = rt_db();
+    $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
+    if ($driver === 'sqlite') {
+        $q = $db->prepare('INSERT INTO login_attempts(bucket,attempts,window_start) VALUES (?,1,?) ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN window_start < ? THEN 1 ELSE attempts+1 END,window_start=CASE WHEN window_start < ? THEN excluded.window_start ELSE window_start END');
+        foreach (rt_auth_buckets($email) as $bucket => $limit) $q->execute([$bucket, $now, $now - $window, $now - $window]);
+    } else {
+        $select = $db->prepare('SELECT attempts, window_start FROM login_attempts WHERE bucket = ?');
+        $insert = $db->prepare('INSERT INTO login_attempts (bucket, attempts, window_start) VALUES (?, 1, ?)');
+        $update = $db->prepare('UPDATE login_attempts SET attempts = ?, window_start = ? WHERE bucket = ?');
+        foreach (rt_auth_buckets($email) as $bucket => $limit) {
+            $select->execute([$bucket]);
+            $row = $select->fetch();
+            if ($row) {
+                $reset = ((int)$row['window_start'] < ($now - $window));
+                $attempts = $reset ? 1 : ((int)$row['attempts'] + 1);
+                $start = $reset ? $now : (int)$row['window_start'];
+                $update->execute([$attempts, $start, $bucket]);
+            } else {
+                $insert->execute([$bucket, $now]);
+            }
+        }
+    }
+    $db->prepare('DELETE FROM login_attempts WHERE window_start < ?')->execute([$now - 86400]);
 }
 function rt_register(array $body): array {
     $name=rt_text($body['name']??null,'Name',120,true); $email=rt_email($body['email']??null); $password=$body['password']??null;
