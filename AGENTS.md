@@ -86,6 +86,10 @@ Reference: `docs/superpowers/plans/2026-10-27-routetech.md` and `docs/CONTRACT.m
    - **Files:** `assets/js/editor2d.js`, `assets/js/editor3d.js`
    - **Enhancement:** Pressing `Cmd/Ctrl+D` immediately duplicates the selected device in both 2D and 3D editors. Pressing `L` toggles position lock.
 
+8. **BOM & Connection Matrix Live Filtering (Prompt §I2 & §I4):**
+   - **Files:** `views/bom.php`, `assets/js/pages.js`
+   - **Enhancement:** Added real-time text search and status dropdown (`All`, `Valid / Verified`, `Warning`, `Incompatible`, `Unknown`) across the Bill of Materials inventory, Cable Schedule, and Port Mapping tables.
+
 ---
 
 ## 4. How Codex Should Resume

@@ -22,12 +22,49 @@ let documentProject=null,documentType='bom';
 export function initDocuments(page){
   const select=document.getElementById('document-project');const list=documentProjects();const requested=new URLSearchParams(location.search).get('project');select.innerHTML=list.map(p=>`<option value="${esc(p.id)}">${p.preview?'Example · ':''}${esc(p.name)}</option>`).join('');if(list.some(p=>p.id===requested))select.value=requested;else if(list.some(p=>p.id===localStorage.getItem('rt-last-project')))select.value=localStorage.getItem('rt-last-project');
   const render=()=>{documentProject=list.find(p=>p.id===select.value);if(!documentProject)return;if(page==='bom')renderBOM(documentProject);else renderExports(documentProject);};select.onchange=render;
-  if(page==='bom'){document.getElementById('bom-tabs').onclick=e=>{const b=e.target.closest('[data-type]');if(!b)return;documentType=b.dataset.type;document.querySelectorAll('#bom-tabs button').forEach(btn=>btn.classList.toggle('selected',btn===b));render();};document.getElementById('bom-export').onclick=()=>downloadExport(documentProject,'csv',documentType);}
+  if(page==='bom'){
+    document.getElementById('bom-tabs').onclick=e=>{const b=e.target.closest('[data-type]');if(!b)return;documentType=b.dataset.type;document.querySelectorAll('#bom-tabs button').forEach(btn=>btn.classList.toggle('selected',btn===b));render();};
+    document.getElementById('bom-export').onclick=()=>downloadExport(documentProject,'csv',documentType);
+    document.getElementById('bom-search')?.addEventListener('input',render);
+    document.getElementById('bom-filter')?.addEventListener('change',render);
+  }
   render();
 }
 function endLabel(cable,end,graph){const d=graph.devices.find(d=>d.id===cable[end+'DeviceId']);const def=state.catalog.find(x=>x.id===d?.definitionId);const port=def?.ports.find(p=>p.id===cable[end+'PortId']);return `<strong>${esc(d?.label??'Missing device')}</strong><span class="table-secondary">${esc(port?.label??'Missing port')}</span>`;}
-export function connectionRows(graph){return graph.cables.map(c=>{const v=validateConnection(c,graph,state.catalog);return `<tr data-cable="${esc(c.id)}"><td><strong>${esc(c.label)}</strong><span class="table-secondary mono">${esc(c.id.slice(0,16))}</span></td><td>${endLabel(c,'source',graph)}</td><td>${endLabel(c,'target',graph)}</td><td>${esc(c.type)}</td><td>${c.length==null?'Unknown':esc(c.length)+' m'}</td><td><span title="${esc(v.reasons.join(' '))}">${badge(v.status)}</span></td></tr>`;}).join('')||'<tr><td colspan="6" class="table-empty">No connections yet. Connect two equipment ports in the routing editor.</td></tr>';}
-function renderBOM(project){const graph=project.graph,rows=buildBOM(graph,state.catalog);const unknown=graph.cables.filter(c=>validateConnection(c,graph,state.catalog).status!=='valid').length;document.getElementById('bom-stats').innerHTML=[['Equipment',graph.devices.length,'Physical device instances'],['Cables',graph.cables.length,'Assigned connections'],['Unique items',rows.length,'Grouped by type'],['Review needed',unknown,'Unverified or conflicting connections']].map(([label,value,caption])=>`<div class="stat-card"><span>${label}</span><strong>${value}</strong><small>${caption}</small></div>`).join('');document.getElementById('bom-updated').textContent=project.preview?'Public example · read only':`Updated ${relativeTime(project.updatedAt)}`;document.getElementById('bom-table-title').textContent={bom:'Project Inventory',cables:'Cable Schedule',connections:'Port Mapping'}[documentType];const table=document.getElementById('bom-table');if(documentType==='bom'){table.querySelector('thead').innerHTML='<tr><th>Item</th><th>Category</th><th>Quantity</th><th>Unit</th><th>Verification</th><th>Location / notes</th></tr>';table.querySelector('tbody').innerHTML=rows.map(row=>`<tr><td><strong>${esc(row.name)}</strong><span class="table-secondary">${esc(row.brand||'—')}</span></td><td>${esc(row.category)}</td><td>${row.quantity}</td><td>${esc(row.unit)}</td><td>${badge(row.verification)}</td><td style="max-width:260px;white-space:normal">${esc(row.notes||row.location||'—')}</td></tr>`).join('')||'<tr><td colspan="6" class="table-empty">Add devices and cables to populate your materials list.</td></tr>';}else{table.querySelector('thead').innerHTML='<tr><th>Cable</th><th>Source / port</th><th>Destination / port</th><th>Type</th><th>Length</th><th>Status</th></tr>';table.querySelector('tbody').innerHTML=connectionRows(graph);}}
+export function connectionRows(graph, statusFilter = 'all', search = ''){
+  const q = (search || '').trim().toLowerCase();
+  const list = graph.cables.filter(c => {
+    const v = validateConnection(c, graph, state.catalog);
+    if (statusFilter !== 'all' && v.status !== statusFilter) return false;
+    if (q) {
+      const d1 = graph.devices.find(d => d.id === c.sourceDeviceId)?.label || '';
+      const d2 = graph.devices.find(d => d.id === c.targetDeviceId)?.label || '';
+      if (!`${c.label} ${c.type} ${d1} ${d2} ${c.notes}`.toLowerCase().includes(q)) return false;
+    }
+    return true;
+  });
+  return list.map(c=>{const v=validateConnection(c,graph,state.catalog);return `<tr data-cable="${esc(c.id)}"><td><strong>${esc(c.label)}</strong><span class="table-secondary mono">${esc(c.id.slice(0,16))}</span></td><td>${endLabel(c,'source',graph)}</td><td>${endLabel(c,'target',graph)}</td><td>${esc(c.type)}</td><td>${c.length==null?'Unknown':esc(c.length)+' m'}</td><td><span title="${esc(v.reasons.join(' '))}">${badge(v.status)}</span></td></tr>`;}).join('')||`<tr><td colspan="6" class="table-empty">${graph.cables.length?'No matching connections.':'No connections yet. Connect two equipment ports in the routing editor.'}</td></tr>`;
+}
+function renderBOM(project){
+  const graph=project.graph,rows=buildBOM(graph,state.catalog);
+  const unknown=graph.cables.filter(c=>validateConnection(c,graph,state.catalog).status!=='valid').length;
+  document.getElementById('bom-stats').innerHTML=[['Equipment',graph.devices.length,'Physical device instances'],['Cables',graph.cables.length,'Assigned connections'],['Unique items',rows.length,'Grouped by type'],['Review needed',unknown,'Unverified or conflicting connections']].map(([label,value,caption])=>`<div class="stat-card"><span>${label}</span><strong>${value}</strong><small>${caption}</small></div>`).join('');
+  document.getElementById('bom-updated').textContent=project.preview?'Public example · read only':`Updated ${relativeTime(project.updatedAt)}`;
+  document.getElementById('bom-table-title').textContent={bom:'Project Inventory',cables:'Cable Schedule',connections:'Port Mapping'}[documentType];
+  const table=document.getElementById('bom-table');
+  const search=(document.getElementById('bom-search')?.value||'').trim().toLowerCase();
+  const filter=document.getElementById('bom-filter')?.value||'all';
+  if(documentType==='bom'){
+    table.querySelector('thead').innerHTML='<tr><th>Item</th><th>Category</th><th>Quantity</th><th>Unit</th><th>Verification</th><th>Location / notes</th></tr>';
+    let displayed=rows;
+    if(filter!=='all'){displayed=displayed.filter(r=>filter==='valid'?r.verification==='verified':r.verification===filter);}
+    if(search){displayed=displayed.filter(r=>`${r.name} ${r.brand} ${r.category} ${r.notes}`.toLowerCase().includes(search));}
+    table.querySelector('tbody').innerHTML=displayed.map(row=>`<tr><td><strong>${esc(row.name)}</strong><span class="table-secondary">${esc(row.brand||'—')}</span></td><td>${esc(row.category)}</td><td>${row.quantity}</td><td>${esc(row.unit)}</td><td>${badge(row.verification)}</td><td style="max-width:260px;white-space:normal">${esc(row.notes||row.location||'—')}</td></tr>`).join('')||`<tr><td colspan="6" class="table-empty">${rows.length?'No matching equipment found.':'Add devices and cables to populate your materials list.'}</td></tr>`;
+  }else{
+    table.querySelector('thead').innerHTML='<tr><th>Cable</th><th>Source / port</th><th>Destination / port</th><th>Type</th><th>Length</th><th>Status</th></tr>';
+    table.querySelector('tbody').innerHTML=connectionRows(graph,filter,search);
+  }
+}
 function renderExports(project){document.getElementById('document-info').textContent=project.preview?'Public example. Save a private copy to export.':`${project.graph.devices.length} devices · ${project.graph.cables.length} cables · Revision ${project.revision}`;const formats=[['pdf','PDF','Project report','A printable report with equipment, cables, notes, room measurements, and a connection diagram.'],['svg','SVG','Routing diagram','A scalable vector diagram with equipment labels and actual port connections.'],['csv','CSV','Materials & schedules','A spreadsheet-ready equipment list, cable schedule, or connection matrix.'],['xlsx','XLSX','Excel workbook','An editable workbook with real quantities, IDs, specifications, and verification status.'],['json','JSON','Project backup','A portable versioned project with its graph and device definitions. Binary media is separate.'],['png','PNG','Diagram image','A high-resolution raster copy of your 2D diagram. Capture the 3D viewport in the workspace.']];document.getElementById('export-grid').innerHTML=formats.map(([format,label,title,description])=>`<article class="export-card"><span class="format-icon">${label}</span><h2>${title}</h2><p>${description}</p>${['csv','xlsx'].includes(format)?`<select data-table="${format}" aria-label="${label} document table" style="width:100%;margin-bottom:12px;font-size:11px"><option value="bom">Bill of Materials</option><option value="cables">Cable Schedule</option><option value="connections">Connection Matrix</option></select>`:''}<button class="button secondary" data-export="${format}">${icon('download')}Download ${label}</button></article>`).join('');document.getElementById('export-grid').onclick=e=>{const button=e.target.closest('[data-export]');if(button)downloadExport(documentProject,button.dataset.export,document.querySelector(`[data-table="${button.dataset.export}"]`)?.value??'bom');};}
 export async function downloadExport(project,format,type='bom'){
   if(!project)return;
