@@ -1,0 +1,1 @@
+<div class="page-heading"><div><span class="eyebrow small">CATALOG MANAGEMENT</span><h1>Admin & Catalog</h1><p>Keep your equipment library accurate and up to date.</p></div><button class="button primary" data-action="custom-device"><?= icon('plus') ?>Add Equipment</button></div><div id="admin-content"></div>

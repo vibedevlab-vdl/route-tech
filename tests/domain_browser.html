@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>RouteTech browser domain checks</title><body><h1>Domain checks</h1><pre id="result">Running…</pre><script type="module">
+import {validateConnection,buildBOM,createDevice,removeDevice,emptyGraph,uid,escapeHtml} from '../assets/js/domain.js';
+let checks=0;const failures=[];const check=(ok,message)=>{checks++;if(!ok)failures.push(message);};
+const catalog=[
+ {id:'camera',name:'Camera',brand:'',model:'',category:'Video',kind:'camera',verification:'verified',specs:{},ports:[{id:'out',label:'OUT',connector:'HDMI',direction:'out',signal:'video',protocol:'HDMI',verified:true}]},
+ {id:'screen',name:'Screen',brand:'',model:'',category:'Video',kind:'monitor',verification:'verified',specs:{},ports:[{id:'in',label:'IN',connector:'HDMI',direction:'in',signal:'video',protocol:'HDMI',verified:true}]}
+];
+const graph=emptyGraph();graph.devices=[createDevice(catalog[0]),createDevice(catalog[1],1)];
+const a=graph.devices[0],b=graph.devices[1];
+graph.cables=[{id:'link',label:'Signal',type:'HDMI',sourceDeviceId:a.id,sourcePortId:'out',targetDeviceId:b.id,targetPortId:'in',length:2,color:'#22d3ee',notes:''}];
+check(a.id!==b.id&&uid()!==uid(),'Instances receive stable unique IDs');
+check(validateConnection(graph.cables[0],graph,catalog).status==='valid','Declared HDMI output/input connects');
+const limited=structuredClone(catalog);limited[0].specs={outputResolution:'3840x2160',outputRefreshHz:'60',outputBandwidthGbps:'12'};limited[1].specs={maxInputResolution:'1920x1080',maxInputRefreshHz:'30',maxInputBandwidthGbps:'6'};
+check(validateConnection(graph.cables[0],graph,limited).status==='incompatible','Declared resolution, refresh and bandwidth limits enforced');
+const wrong=structuredClone(catalog);wrong[1].ports[0].connector='USB-C';
+check(validateConnection(graph.cables[0],graph,wrong).status==='incompatible','HDMI/USB direct mismatch rejected');
+const unknown=structuredClone(catalog);unknown[0].verification='unknown';unknown[0].ports[0].verified=false;
+check(validateConnection(graph.cables[0],graph,unknown).status==='unknown','Unknown equipment is not asserted valid');
+const bad=structuredClone(catalog);bad[1].ports[0].direction='out';
+check(validateConnection(graph.cables[0],graph,bad).status==='incompatible','Output to output rejected');
+const usb=structuredClone(catalog);usb.forEach(d=>{Object.assign(d.ports[0],{connector:'USB-C',direction:'bidirectional',signal:'data',protocol:'USB',role:'host'});});
+const usbLink={...graph.cables[0],type:'USB'};
+check(validateConnection(usbLink,graph,usb).status==='incompatible','USB host-host rejected');
+usb[1].ports[0].role='device';check(validateConnection(usbLink,graph,usb).status==='valid','USB host-device allowed');
+graph.devices.push(createDevice(catalog[0],2));
+const bom=buildBOM(graph,catalog);check(bom.find(row=>row.id==='camera').quantity===2,'BOM counts real repeated devices');
+check(bom.find(row=>row.type==='cable').quantity===1,'BOM includes one actual cable');
+const removed=removeDevice(graph,a.id);check(removed.cables.length===0&&removed.devices.length===2,'Removing a device removes all attached cables');
+check(graph.cables.length===1&&graph.devices.length===3,'Removal does not mutate original graph');
+const moved=structuredClone(graph);moved.devices[0].position.x+=100;
+check(moved.devices[0].transform.x===graph.devices[0].transform.x,'2D and physical transforms stay independent');
+check(escapeHtml('<script>"&')==='&lt;script&gt;&quot;&amp;','Unsafe labels are escaped for HTML');
+document.querySelector('#result').textContent=failures.length?failures.map(x=>'FAIL: '+x).join('\n'):`PASS: ${checks} browser domain checks`;
+document.body.dataset.status=failures.length?'failed':'passed';window.DOMAIN_TEST_RESULT={checks,failures};
+</script></body></html>
