@@ -1,0 +1,13 @@
+services:
+  web:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      - ROUTETECH_DB_DRIVER=sqlite
+      - ROUTETECH_DATA_DIR=/var/route-tech
+    volumes:
+      - route_tech_data:/var/route-tech
+
+volumes:
+  route_tech_data:

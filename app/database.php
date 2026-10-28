@@ -29,7 +29,12 @@ function rt_data_dir(): string {
     static $dir;
     if (isset($dir)) return $dir;
     $config = rt_config();
-    $path = rtrim(getenv('ROUTETECH_DATA_DIR') ?: ($config['sqlite']['data_dir'] ?? '/Applications/XAMPP/xamppfiles/var/route-tech'), '/');
+    $defaultDataDir = is_dir('/Applications/XAMPP/xamppfiles/var/route-tech')
+        ? '/Applications/XAMPP/xamppfiles/var/route-tech'
+        : (isset($_SERVER['DOCUMENT_ROOT']) && is_dir(dirname($_SERVER['DOCUMENT_ROOT'])) && dirname($_SERVER['DOCUMENT_ROOT']) !== '/'
+            ? dirname($_SERVER['DOCUMENT_ROOT']) . '/route-tech-data'
+            : sys_get_temp_dir() . '/route-tech-data');
+    $path = rtrim(getenv('ROUTETECH_DATA_DIR') ?: ($config['sqlite']['data_dir'] ?? $defaultDataDir), '/');
     if (!str_starts_with($path, '/')) throw new RuntimeException('ROUTETECH_DATA_DIR must be an absolute path.');
     if (!is_dir($path) && !@mkdir($path, 0770, true) && !is_dir($path)) throw new RuntimeException('Cannot create RouteTech data directory. Run scripts/setup.php or configure a writable ROUTETECH_DATA_DIR outside htdocs.');
     $real = realpath($path);
