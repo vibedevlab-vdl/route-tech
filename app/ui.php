@@ -33,6 +33,12 @@ function icon(string $name, string $class = ''): string {
         'logout'=>'<path d="M9 3H3v18h6M9 12h12m-5-5 5 5-5 5"/>','expand'=>'<path d="M9 3H3v6M15 3h6v6M3 15v6h6M21 15v6h-6"/>',
         'alert'=>'<path d="m12 3 10 18H2zM12 9v5M12 17h.01"/>','spark'=>'<path d="m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>',
         'edit'=>'<path d="m15 3 6 6-12 12H3v-6zM12 6l6 6"/>','play'=>'<path d="m7 3 14 9L7 21z"/>',
+        'tag'=>'<path d="M12 2H2v10l9 9 9-9-9-9z"/><circle cx="7" cy="7" r="1.5"/>',
+        'file-text'=>'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8"/>',
+        'server'=>'<rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><circle cx="6" cy="6" r="1"/><circle cx="6" cy="18" r="1"/>',
+        'truck'=>'<rect x="1" y="3" width="15" height="13" rx="1"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>',
+        'activity'=>'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+        'zap'=>'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
     ];
     return '<svg class="icon '.h($class).'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'.($paths[$name]??$paths['box']).'</svg>';
 }

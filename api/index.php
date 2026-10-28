@@ -40,7 +40,7 @@ try {
     if($route==='import'&&$method==='POST')rt_json(['project'=>rt_import_project(rt_body())],201);
     if($route==='export'&&$method==='GET') {
         $user=rt_require_user();$id=$_GET['project']??'';$format=$_GET['format']??'json';$type=$_GET['type']??'bom';
-        if(!is_string($id)||!in_array($format,['json','csv','svg','pdf','xlsx'],true)||!in_array($type,['bom','cables','connections'],true))rt_fail(422,'Unsupported export format or table.');
+        if(!is_string($id)||!in_array($format,['json','csv','svg','pdf','xlsx','dxf'],true)||!in_array($type,['bom','cables','connections'],true))rt_fail(422,'Unsupported export format or table.');
         $project=rt_project($id,$user);$catalog=rt_catalog($user);session_write_close();require_once dirname(__DIR__).'/app/exports.php';rt_export($format,$type,$project,$catalog);exit;
     }
     rt_fail(404,'API route or method not found.');

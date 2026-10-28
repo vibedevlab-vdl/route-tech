@@ -1,4 +1,5 @@
 import {api,state,refreshProjects,bootstrap,exportUrl} from './api.js';
+import {generateQrSvg} from './qrcode.js';
 import {esc,icon,modal,closeModal,toast,busy,formError,equipmentCard,emptyState,projectPreview,relativeTime,formatDate,confirmAction,badge,downloadBlob} from './ui.js';
 import {requireAuth,updateAccount} from './app.js';
 import {createDevice,emptyGraph,buildBOM,validateConnection} from './domain.js';
@@ -26,6 +27,8 @@ export function initDocuments(page){
   if(page==='bom'){
     document.getElementById('bom-tabs').onclick=e=>{const b=e.target.closest('[data-type]');if(!b)return;documentType=b.dataset.type;document.querySelectorAll('#bom-tabs button').forEach(btn=>btn.classList.toggle('selected',btn===b));render();};
     document.getElementById('bom-export').onclick=()=>downloadExport(documentProject,'csv',documentType);
+    document.getElementById('bom-print-labels')?.addEventListener('click',()=>openPrintLabels(documentProject));
+    document.getElementById('bom-quotation')?.addEventListener('click',()=>openQuotationModal(documentProject));
     document.getElementById('bom-search')?.addEventListener('input',render);
     document.getElementById('bom-filter')?.addEventListener('change',render);
   }
@@ -49,24 +52,111 @@ export function connectionRows(graph, statusFilter = 'all', search = ''){
 function renderBOM(project){
   const graph=project.graph,rows=buildBOM(graph,state.catalog);
   const unknown=graph.cables.filter(c=>validateConnection(c,graph,state.catalog).status!=='valid').length;
-  document.getElementById('bom-stats').innerHTML=[['Equipment',graph.devices.length,'Physical device instances'],['Cables',graph.cables.length,'Assigned connections'],['Unique items',rows.length,'Grouped by type'],['Review needed',unknown,'Unverified or conflicting connections']].map(([label,value,caption])=>`<div class="stat-card"><span>${label}</span><strong>${value}</strong><small>${caption}</small></div>`).join('');
+  let totalEquipCost=0,totalWeight=0;
+  rows.forEach(r=>{
+    const def=state.catalog.find(x=>x.id===r.id);
+    const p=parseFloat(def?.specs?.['Unit Price USD']||'120')||120;
+    const w=parseFloat(def?.specs?.['Weight (kg)']||'0.5')||0.5;
+    totalEquipCost+=p*r.quantity;totalWeight+=w*r.quantity;
+  });
+  let totalCableM=0;graph.cables.forEach(c=>{totalCableM+=(c.length||3);});
+  const cableCost=Math.round(totalCableM*2.5+graph.cables.length*12);
+  const laborCost=Math.round(graph.cables.length*35+250);
+  const grandTotal=totalEquipCost+cableCost+laborCost;
+
+  document.getElementById('bom-stats').innerHTML=[
+    ['Equipment',graph.devices.length,'Physical device instances'],
+    ['Est. Investment',`$${Math.round(grandTotal).toLocaleString('en-US')}`,'Hardware, cable & labor'],
+    ['Gross Weight',`${totalWeight.toFixed(1)} kg`,'Gear freight & road cases'],
+    ['Review needed',unknown,'Unverified or conflicting connections']
+  ].map(([label,value,caption])=>`<div class="stat-card"><span>${label}</span><strong>${value}</strong><small>${caption}</small></div>`).join('');
   document.getElementById('bom-updated').textContent=project.preview?'Public example · read only':`Updated ${relativeTime(project.updatedAt)}`;
-  document.getElementById('bom-table-title').textContent={bom:'Project Inventory',cables:'Cable Schedule',connections:'Port Mapping'}[documentType];
+  document.getElementById('bom-table-title').textContent={bom:'Project Inventory',cables:'Cable Schedule',connections:'Port Mapping',cost:'Project Cost & Budget (RAB)',logistics:'Flight Cases & Road Logistics'}[documentType]||'Project Inventory';
   const table=document.getElementById('bom-table');
   const search=(document.getElementById('bom-search')?.value||'').trim().toLowerCase();
   const filter=document.getElementById('bom-filter')?.value||'all';
+
   if(documentType==='bom'){
     table.querySelector('thead').innerHTML='<tr><th>Item</th><th>Category</th><th>Quantity</th><th>Unit</th><th>Verification</th><th>Location / notes</th></tr>';
     let displayed=rows;
     if(filter!=='all'){displayed=displayed.filter(r=>filter==='valid'?r.verification==='verified':r.verification===filter);}
     if(search){displayed=displayed.filter(r=>`${r.name} ${r.brand} ${r.category} ${r.notes}`.toLowerCase().includes(search));}
     table.querySelector('tbody').innerHTML=displayed.map(row=>`<tr><td><strong>${esc(row.name)}</strong><span class="table-secondary">${esc(row.brand||'—')}</span></td><td>${esc(row.category)}</td><td>${row.quantity}</td><td>${esc(row.unit)}</td><td>${badge(row.verification)}</td><td style="max-width:260px;white-space:normal">${esc(row.notes||row.location||'—')}</td></tr>`).join('')||`<tr><td colspan="6" class="table-empty">${rows.length?'No matching equipment found.':'Add devices and cables to populate your materials list.'}</td></tr>`;
-  }else{
+  }else if(documentType==='cables'||documentType==='connections'){
     table.querySelector('thead').innerHTML='<tr><th>Cable</th><th>Source / port</th><th>Destination / port</th><th>Type</th><th>Length</th><th>Status</th></tr>';
     table.querySelector('tbody').innerHTML=connectionRows(graph,filter,search);
+  }else if(documentType==='cost'){
+    table.querySelector('thead').innerHTML='<tr><th>Item / Scope</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th><th>Specifications</th></tr>';
+    let costList=rows.map(r=>{
+      const def=state.catalog.find(x=>x.id===r.id);
+      const unitPrice=parseFloat(def?.specs?.['Unit Price USD']||'120')||120;
+      const subtotal=unitPrice*r.quantity;
+      return `<tr><td><strong>${esc(r.name)}</strong><span class="table-secondary">${esc(r.brand||'—')} ${esc(r.model||'')}</span></td><td>${esc(r.category)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>$${unitPrice.toFixed(2)}</td><td><strong>$${subtotal.toFixed(2)}</strong></td><td class="muted">${esc(r.specification||'—')}</td></tr>`;
+    });
+    costList.push(`<tr><td><strong>Structured Cabling & Hardware</strong><span class="table-secondary">Bulk wire, connectors, strain reliefs</span></td><td>Cabling</td><td>${graph.cables.length} runs</td><td>${totalCableM.toFixed(1)}m total</td><td><strong>$${cableCost.toFixed(2)}</strong></td><td class="muted">Estimated $2.50/m + $12 connector hardware</td></tr>`);
+    costList.push(`<tr><td><strong>Integration & Field Labor</strong><span class="table-secondary">Pulling, terminating, tagging & testing</span></td><td>Labor</td><td>1 Lot</td><td>—</td><td><strong>$${laborCost.toFixed(2)}</strong></td><td class="muted">Estimated $35 per cable termination + baseline setup</td></tr>`);
+    costList.push(`<tr class="quotation-total-row"><td colspan="4">Total Budget (USD)</td><td>$${grandTotal.toLocaleString('en-US',{minimumFractionDigits:2})}</td><td class="muted">Pre-tax quotation estimate</td></tr>`);
+    table.querySelector('tbody').innerHTML=costList.join('');
+  }else if(documentType==='logistics'){
+    table.querySelector('thead').innerHTML='<tr><th>Load Check</th><th>Equipment Item</th><th>Recommended Flight Case</th><th>Qty</th><th>Weight</th><th>Handling Notes</th></tr>';
+    const logisticsRows=rows.map((r,idx)=>{
+      const def=state.catalog.find(x=>x.id===r.id);
+      const w=parseFloat(def?.specs?.['Weight (kg)']||'0.5')||0.5;
+      const totalW=(w*r.quantity).toFixed(1);
+      const cat=r.category.toLowerCase();
+      const caseName=cat.includes('camera')?'Case 1: Cameras & Optics':cat.includes('audio')?'Case 2: Audio Production Rig':cat.includes('network')||cat.includes('power')?'Case 3: Power & Rack Gear':'Case 4: General Production Trunk';
+      return `<tr><td><input type="checkbox" id="check-${idx}" style="cursor:pointer;width:16px;height:16px"></td><td><strong>${esc(r.name)}</strong><span class="table-secondary">${esc(r.brand||'')} ${esc(r.model||'')}</span></td><td><span class="badge valid">${esc(caseName)}</span></td><td>${r.quantity}</td><td>${totalW} kg</td><td class="muted">${w>15?'Heavy item · Two-person lift':w<1?'Fragile optical/sensor item':'Standard road handling'}</td></tr>`;
+    });
+    table.querySelector('tbody').innerHTML=logisticsRows.join('')||'<tr><td colspan="6" class="table-empty">No equipment to pack.</td></tr>';
   }
 }
-function renderExports(project){document.getElementById('document-info').textContent=project.preview?'Public example. Save a private copy to export.':`${project.graph.devices.length} devices · ${project.graph.cables.length} cables · Revision ${project.revision}`;const formats=[['pdf','PDF','Project report','A printable report with equipment, cables, notes, room measurements, and a connection diagram.'],['svg','SVG','Routing diagram','A scalable vector diagram with equipment labels and actual port connections.'],['csv','CSV','Materials & schedules','A spreadsheet-ready equipment list, cable schedule, or connection matrix.'],['xlsx','XLSX','Excel workbook','An editable workbook with real quantities, IDs, specifications, and verification status.'],['json','JSON','Project backup','A portable versioned project with its graph and device definitions. Binary media is separate.'],['png','PNG','Diagram image','A high-resolution raster copy of your 2D diagram. Capture the 3D viewport in the workspace.']];document.getElementById('export-grid').innerHTML=formats.map(([format,label,title,description])=>`<article class="export-card"><span class="format-icon">${label}</span><h2>${title}</h2><p>${description}</p>${['csv','xlsx'].includes(format)?`<select data-table="${format}" aria-label="${label} document table" style="width:100%;margin-bottom:12px;font-size:11px"><option value="bom">Bill of Materials</option><option value="cables">Cable Schedule</option><option value="connections">Connection Matrix</option></select>`:''}<button class="button secondary" data-export="${format}">${icon('download')}Download ${label}</button></article>`).join('');document.getElementById('export-grid').onclick=e=>{const button=e.target.closest('[data-export]');if(button)downloadExport(documentProject,button.dataset.export,document.querySelector(`[data-table="${button.dataset.export}"]`)?.value??'bom');};}
+
+function openPrintLabels(project){
+  const graph=project.graph;
+  if(!graph.cables.length){toast('No cables in this project.');return;}
+  const body=modal('🖨️ Industrial Cable Wrap Labels',`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><p style="margin:0;font-size:12px">Formatted for standard industrial wrap tags (Brother, Dymo, Brady). Includes scannable QR code.</p><button class="button primary" id="print-tags-btn">${icon('tag')}Print Labels Sheet</button></div>
+    <div class="label-sheet-grid">${graph.cables.map(c=>{
+      const d1=graph.devices.find(d=>d.id===c.sourceDeviceId),d2=graph.devices.find(d=>d.id===c.targetDeviceId);
+      const def1=state.catalog.find(x=>x.id===d1?.definitionId),def2=state.catalog.find(x=>x.id===d2?.definitionId);
+      const p1=def1?.ports.find(p=>p.id===c.sourcePortId)?.label||c.sourcePortId;
+      const p2=def2?.ports.find(p=>p.id===c.targetPortId)?.label||c.targetPortId;
+      const qrSvg=generateQrSvg(`RT:${c.id}|${c.type}|${c.length||3}m`,2,'#000','#fff');
+      return `<div class="cable-tag-card"><div class="cable-tag-info"><div class="cable-tag-id">${esc(c.id.slice(0,16))} · ${esc(c.type)}</div><div class="cable-tag-route"><strong>FROM:</strong> ${esc(d1?.label||'Src')} [${esc(p1)}]<br><strong>TO:</strong> ${esc(d2?.label||'Dst')} [${esc(p2)}]</div><div class="cable-tag-type">${esc(c.label)} · Length: ${c.length?c.length+'m':'Nominal'}</div></div><div class="cable-tag-qr">${qrSvg}</div></div>`;
+    }).join('')}</div>
+  `);
+  body.querySelector('#print-tags-btn').onclick=()=>window.print();
+}
+
+function openQuotationModal(project){
+  const graph=project.graph,rows=buildBOM(graph,state.catalog);
+  let totalEquip=0;
+  const itemRows=rows.map(r=>{
+    const def=state.catalog.find(x=>x.id===r.id);
+    const unitPrice=parseFloat(def?.specs?.['Unit Price USD']||'120')||120;
+    const sub=unitPrice*r.quantity;
+    if(r.type==='device')totalEquip+=sub;
+    return `<tr><td><strong>${esc(r.name)}</strong><br><small class="table-secondary">${esc(r.brand||'')} ${esc(r.model||'')}</small></td><td>${esc(r.category)}</td><td>${r.quantity} ${esc(r.unit)}</td><td>$${unitPrice.toFixed(2)}</td><td>$${sub.toFixed(2)}</td></tr>`;
+  }).join('');
+  let cableLen=0;graph.cables.forEach(c=>{cableLen+=(c.length||3);});
+  const cableSub=Math.round(cableLen*2.5+graph.cables.length*12);
+  const laborSub=Math.round(graph.cables.length*35+250);
+  const subtotal=totalEquip+cableSub+laborSub;
+  const tax=Math.round(subtotal*0.11);
+  const grand=subtotal+tax;
+
+  const body=modal('📄 Official Client Quotation (RAB)',`
+    <div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="button primary" id="print-quotation-btn">${icon('download')}Print / Save PDF</button></div>
+    <div class="quotation-doc">
+      <div class="quotation-header"><div><div class="quotation-brand">${esc(state.settings.brand||'RouteTech')} Studio Systems</div><p style="margin:2px 0;font-size:11px;color:#94a3b8">Professional Broadcast & AV System Integration</p></div><div class="quotation-meta"><strong>QUOTATION PROPOSAL</strong><br>Ref: RAB-${esc(project.id.slice(0,8).toUpperCase())}<br>Date: ${new Date().toLocaleDateString('en-US',{dateStyle:'long'})}<br>Revision: ${project.revision||1}</div></div>
+      <p><strong>Project:</strong> ${esc(project.name)}<br><strong>Category:</strong> ${esc(project.category||'General AV Studio')}</p>
+      <table class="quotation-table"><thead><tr><th>Item / Scope</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Subtotal</th></tr></thead><tbody>${itemRows}<tr><td><strong>Cabling & Termination Infrastructure</strong><br><small class="table-secondary">${cableLen.toFixed(1)}m total wire + termination hardware</small></td><td>Cabling</td><td>${graph.cables.length} runs</td><td>—</td><td>$${cableSub.toFixed(2)}</td></tr><tr><td><strong>Installation, System Commissioning & Tuning</strong><br><small class="table-secondary">Certified field AV engineer & signal tuning</small></td><td>Engineering</td><td>1 Lot</td><td>—</td><td>$${laborSub.toFixed(2)}</td></tr><tr class="quotation-total-row"><td colspan="4">Subtotal (Equipment, Infrastructure & Labor)</td><td>$${subtotal.toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr><tr><td colspan="4">VAT / PPN (11%)</td><td>$${tax.toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr><tr class="quotation-total-row" style="font-size:14px"><td colspan="4">GRAND TOTAL INVESTMENT (USD)</td><td>$${grand.toLocaleString('en-US',{minimumFractionDigits:2})}</td></tr></tbody></table>
+      <div class="quotation-signatures"><div class="signature-box">Prepared by:<br><strong>${esc(state.settings.brand||'RouteTech')} Engineering Team</strong></div><div class="signature-box">Approved & Accepted by:<br><strong>Client Representative</strong></div></div>
+    </div>
+  `);
+  body.querySelector('#print-quotation-btn').onclick=()=>window.print();
+}
+function renderExports(project){document.getElementById('document-info').textContent=project.preview?'Public example. Save a private copy to export.':`${project.graph.devices.length} devices · ${project.graph.cables.length} cables · Revision ${project.revision}`;const formats=[['pdf','PDF','Project report','A printable report with equipment, cables, notes, room measurements, and a connection diagram.'],['svg','SVG','Routing diagram','A scalable vector diagram with equipment labels and actual port connections.'],['dxf','DXF','CAD Drawing (AutoCAD)','Standard vector exchange format with AV equipment, cables, and layer definitions for AutoCAD & Revit.'],['csv','CSV','Materials & schedules','A spreadsheet-ready equipment list, cable schedule, or connection matrix.'],['xlsx','XLSX','Excel workbook','An editable workbook with real quantities, IDs, specifications, and verification status.'],['json','JSON','Project backup','A portable versioned project with its graph and device definitions. Binary media is separate.'],['png','PNG','Diagram image','A high-resolution raster copy of your 2D diagram. Capture the 3D viewport in the workspace.']];document.getElementById('export-grid').innerHTML=formats.map(([format,label,title,description])=>`<article class="export-card"><span class="format-icon">${label}</span><h2>${title}</h2><p>${description}</p>${['csv','xlsx'].includes(format)?`<select data-table="${format}" aria-label="${label} document table" style="width:100%;margin-bottom:12px;font-size:11px"><option value="bom">Bill of Materials</option><option value="cables">Cable Schedule</option><option value="connections">Connection Matrix</option></select>`:''}<button class="button secondary" data-export="${format}">${icon('download')}Download ${label}</button></article>`).join('');document.getElementById('export-grid').onclick=e=>{const button=e.target.closest('[data-export]');if(button)downloadExport(documentProject,button.dataset.export,document.querySelector(`[data-table="${button.dataset.export}"]`)?.value??'bom');};}
 export async function downloadExport(project,format,type='bom'){
   if(!project)return;
   try{if(project.preview){if(!await requireAuth())return;if(!await confirmAction('Save an editable copy',`Save “${project.name}” as a private project so you can edit and export it?`,'Save Copy'))return;const saved=await api('projects','POST',{name:project.name,description:project.description,category:project.category,graph:project.graph});project=saved.project;await refreshProjects();if(['bom','exports'].includes(window.RT_PAGE))initDocuments(window.RT_PAGE);}

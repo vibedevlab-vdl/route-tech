@@ -58,3 +58,76 @@
 .rt-editor .rt-webgl-error strong{font-size:18px;color:#e4ebf7;margin-bottom:8px}
 @media(max-width:800px){.rt-editor,.rt-editor .rt-routing-canvas{min-height:520px}.rt-editor .rt-canvas-count{display:none}.rt-editor .rt-editor-legend{gap:8px;bottom:91px}.rt-editor .rt-scene-controls{top:44px;right:auto;left:14px}.rt-editor .rt-editor-hint{font-size:9px;line-height:1.4}.rt-editor .rt-scene-footer{bottom:50px}.rt-editor .rt-scene-badge{font-size:9px}.rt-editor .rt-object-label{font-size:8px;max-width:130px}}
 @media(prefers-reduced-motion:reduce){.rt-editor *{transition:none!important}}
+
+/* Signal Simulation, AI Assistant & Studio NOC Enhancements */
+@keyframes rtSignalPulse { 0% { stroke-dashoffset: 40; } 100% { stroke-dashoffset: 0; } }
+.rt-editor.is-simulating path.rt-cable-line, .rt-editor.is-simulating path.rt-cable-path, .editor-canvas.is-simulating path.cable-line { stroke-dasharray: 8 6 !important; animation: rtSignalPulse 0.9s linear infinite !important; filter: drop-shadow(0 0 6px currentColor); }
+.rt-editor.is-simulating path.rt-cable-line.rt-cable-severed, .rt-editor.is-simulating .rt-cable.is-severed path.rt-cable-line, .rt-editor.is-simulating path.rt-cable-severed, .editor-canvas.is-simulating path.cable-cut { stroke: #fb7185 !important; stroke-dasharray: 4 4 !important; animation: none !important; opacity: 0.85; filter: drop-shadow(0 0 8px #fb7185); }
+.rt-signal-badge { display: inline-block; font-size: 8px; font-weight: 700; padding: 2px 5px; border-radius: 4px; text-transform: uppercase; margin-left: 6px; vertical-align: middle; }
+.rt-signal-badge.no-signal { background: #4a1520; color: #fb7185; border: 1px solid #fb718588; animation: rtPulseRed 1.2s ease-in-out infinite; }
+.rt-signal-badge.failover { background: #133a2a; color: #34d399; border: 1px solid #34d39988; }
+@keyframes rtPulseRed { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.65; transform: scale(0.96); } }
+
+/* Live Studio NOC & Heartbeat HUD */
+.rt-noc-hud { position: absolute; bottom: 45px; right: 18px; background: #0d1a2de8; backdrop-filter: blur(8px); border: 1px solid #223758; border-radius: 8px; padding: 7px 12px; font-size: 11px; display: flex; align-items: center; gap: 12px; z-index: 10; box-shadow: 0 4px 14px #0004; color: #c4d4eb; }
+.rt-noc-hud .noc-dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; box-shadow: 0 0 8px #34d399; animation: rtPing 1.5s cubic-bezier(0, 0, 0.2, 1) infinite; }
+@keyframes rtPing { 0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.7); } 70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(52, 211, 153, 0); } 100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); } }
+
+/* 19" Equipment Rack Elevation Planner */
+.rack-container { display: grid; grid-template-columns: 240px 1fr; gap: 18px; min-height: 480px; max-height: 70vh; }
+.rack-chassis { background: #09121f; border: 2px solid #243750; border-radius: 6px; display: flex; flex-direction: column-reverse; padding: 6px; box-shadow: inset 0 0 25px #000; overflow-y: auto; max-height: 520px; }
+.rack-unit-slot { height: 32px; border-bottom: 1px dashed #1a283e; display: flex; align-items: center; padding: 0 8px; font-size: 11px; position: relative; gap: 8px; }
+.rack-unit-slot:hover { background: #132138; }
+.rack-unit-number { font-size: 9px; color: #587194; width: 26px; font-family: monospace; font-weight: 700; }
+.rack-item-installed { background: linear-gradient(135deg, #1b2e4d, #14223b); border: 1px solid #3d5880; border-radius: 4px; width: 100%; height: 26px; display: flex; align-items: center; justify-content: space-between; padding: 0 10px; color: #e2edfa; font-weight: 550; font-size: 11px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.1); }
+.rack-item-ru { font-size: 9px; background: #253d63; padding: 2px 5px; border-radius: 3px; color: #a4c2ee; }
+.rack-sidebar { display: flex; flex-direction: column; gap: 12px; }
+.rack-unmounted-list { display: flex; flex-direction: column; gap: 6px; overflow-y: auto; max-height: 320px; }
+.rack-unmounted-item { background: #13233a; border: 1px solid #253956; padding: 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; font-size: 11px; cursor: pointer; }
+.rack-unmounted-item:hover { background: #1a2f4e; border-color: #3b5882; }
+
+/* Cable Label Wrap Tags Grid */
+.label-sheet-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; padding: 12px 0; max-height: 65vh; overflow-y: auto; }
+.cable-tag-card { background: #0e1c31; border: 1px solid #273e61; border-radius: 8px; padding: 12px; display: flex; gap: 12px; align-items: center; box-shadow: 0 2px 8px #0002; }
+.cable-tag-info { flex: 1; min-width: 0; }
+.cable-tag-id { font-family: monospace; font-size: 11px; font-weight: 700; color: #22d3ee; margin-bottom: 4px; }
+.cable-tag-route { font-size: 11px; line-height: 1.4; color: #f1f5f9; word-break: break-word; }
+.cable-tag-type { font-size: 10px; color: #94a3b8; margin-top: 4px; }
+.cable-tag-qr { width: 58px; height: 58px; background: #fff; border-radius: 4px; padding: 3px; flex-shrink: 0; }
+.cable-tag-qr svg { width: 100%; height: 100%; display: block; }
+
+/* Formal Client Quotation / RAB Proposal */
+.quotation-doc { background: #0b1424; border: 1px solid #1a2d48; border-radius: 8px; padding: 24px; font-size: 12px; color: #e2e8f0; line-height: 1.6; max-height: 70vh; overflow-y: auto; }
+.quotation-header { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #223758; padding-bottom: 14px; margin-bottom: 18px; }
+.quotation-brand { font-size: 22px; font-weight: 750; color: #22d3ee; letter-spacing: -0.5px; }
+.quotation-meta { text-align: right; font-size: 11px; color: #8fa5c4; }
+.quotation-table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+.quotation-table th { background: #132238; color: #cbd5e1; text-align: left; padding: 7px 10px; font-size: 11px; border-bottom: 1px solid #223758; }
+.quotation-table td { padding: 7px 10px; border-bottom: 1px solid #15263d; font-size: 11px; }
+.quotation-total-row { font-weight: 700; font-size: 13px; color: #22d3ee; background: #132238; }
+.quotation-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; padding-top: 18px; border-top: 1px dashed #243958; }
+.signature-box { text-align: center; padding: 22px 10px 0; border-top: 1px solid #43597d; font-size: 10px; color: #8fa5c4; }
+
+/* Audit Cards */
+.audit-card { border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; border: 1px solid transparent; }
+.audit-card.critical { background: #2f1218; border-color: #8c2436; color: #ffd6dc; }
+.audit-card.warning { background: #2a2010; border-color: #7d591b; color: #ffebc2; }
+.audit-card.optimal { background: #11261f; border-color: #1e5a42; color: #c4f5dc; }
+.audit-card h4 { margin: 0 0 4px; font-size: 13px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.audit-card p { margin: 0; font-size: 11px; opacity: 0.9; }
+
+@media print {
+  body * { visibility: hidden !important; }
+  .modal, .modal * { visibility: visible !important; }
+  .modal { position: absolute !important; left: 0 !important; top: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; border: 0 !important; box-shadow: none !important; }
+  .cable-tag-card { background: #fff !important; color: #000 !important; border: 1px solid #777 !important; break-inside: avoid; }
+  .cable-tag-id { color: #000 !important; }
+  .cable-tag-route { color: #000 !important; }
+  .cable-tag-type { color: #444 !important; }
+  .quotation-doc { background: #fff !important; color: #000 !important; border: 0 !important; }
+  .quotation-table th { background: #eee !important; color: #000 !important; border-bottom: 2px solid #000 !important; }
+  .quotation-table td { color: #000 !important; border-bottom: 1px solid #ccc !important; }
+  .quotation-total-row { background: #eee !important; color: #000 !important; }
+  .modal-top, .modal-actions, button { display: none !important; }
+}
+

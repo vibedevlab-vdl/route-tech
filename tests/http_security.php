@@ -123,7 +123,7 @@ try {
     $png=file_get_contents("$dir/image.png");
     file_put_contents("$dir/textured.glb",glbBinary(['asset'=>['version'=>'2.0'],'buffers'=>[['byteLength'=>strlen($png)]],'bufferViews'=>[['buffer'=>0,'byteOffset'=>0,'byteLength'=>strlen($png)]],'images'=>[['bufferView'=>0,'mimeType'=>'image/png']]],$png));
     expectStatus(upload('b',"$dir/textured.glb",$tb,'textured.glb'),201,'GLB with valid embedded raster remains supported');
-    foreach (['csv','svg','pdf','xlsx'] as $format) { $r=req('b','GET','export&project='.$bp['id'].'&format='.$format.'&type=bom'); check($r['status']===200 && strlen($r['body'])>30,"$format export contains document data"); }
+    foreach (['csv','svg','pdf','xlsx','dxf'] as $format) { $r=req('b','GET','export&project='.$bp['id'].'&format='.$format.'&type=bom'); check($r['status']===200 && strlen($r['body'])>30,"$format export contains document data"); }
     $admin=expectStatus(req('a','GET','admin'),200,'admin overview'); check($admin['stats']['users']===2,'admin statistics read persisted users');
     expectStatus(req('a','PUT','admin/users/'.$a['user']['id'],['role'=>'user'],$ta),409,'self demotion is prevented');
     expectStatus(req('a','POST','admin/settings',['brand'=>'Studio Routes'],$ta),200,'brand setting is saved');

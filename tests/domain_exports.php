@@ -41,5 +41,7 @@ $xml=$zip->getFromName('xl/worksheets/sheet1.xml');
 check($doc->loadXML($xml),'XLSX worksheet is valid XML');
 check($doc->getElementsByTagName('f')->length===0,'XLSX uses literal cells without executable formulas');
 $zip->close();unlink($file);
+$dxf=capture('dxf','bom',$project,$catalog);
+check(str_contains($dxf,'$ACADVER')&&str_contains($dxf,'AV_EQUIPMENT')&&str_ends_with($dxf,"EOF\n"),'DXF exports valid CAD layers and structure');
 try {capture('html','bom',$project,$catalog);check(false,'Unknown format rejected');} catch(InvalidArgumentException $e) {ob_end_clean();check(true,'Unknown format rejected');}
 if($failures){fwrite(STDERR,implode("\n",array_map(fn($s)=>'FAIL: '.$s,$failures))."\n");exit(1);}echo "PASS: $checks export checks\n";

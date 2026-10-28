@@ -316,7 +316,15 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
     if (down.wasTransform || transform.dragging || Math.hypot(event.clientX - down.x, event.clientY - down.y) > 5) return;
     const rect = renderer.domElement.getBoundingClientRect(); pointer.set(((event.clientX - rect.left) / rect.width) * 2 - 1, -((event.clientY - rect.top) / rect.height) * 2 + 1); raycaster.setFromCamera(pointer, camera);
     const hits = raycaster.intersectObjects([...deviceGroup.children, ...(showCables ? cableGroup.children : [])], true);
-    for (const hit of hits) { let object = hit.object; while (object && !object.userData.type) object = object.parent; if (object?.userData.type) { select({ type: object.userData.type, id: object.userData.id }); return; } }
+    for (const hit of hits) {
+      let object = hit.object; while (object && !object.userData.type) object = object.parent;
+      if (object?.userData.type) {
+        if (object.userData.type === 'cable' && root.closest('.is-simulating')) {
+          root.dispatchEvent(new CustomEvent('rt:simulate-cut', { bubbles: true, detail: { cableId: object.userData.id, severed: true } }));
+        }
+        select({ type: object.userData.type, id: object.userData.id }); return;
+      }
+    }
     select(null);
   }
   function controls(event) {

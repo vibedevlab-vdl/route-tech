@@ -125,7 +125,7 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
       return `<g class="rt-cable${selected ? ' is-selected' : ''}${isConnectedToSelected ? ' is-connected-selected' : ''}" data-cable="${esc(cable.id)}" role="button" tabindex="0" aria-label="${esc(`${label}, ${verdict}`)}" style="pointer-events:${pointerEvents}"><title>${esc(`${label} · ${cable.type} · ${verdict}`)}</title>
         <path d="${path(from, to)}" stroke="transparent" stroke-width="18" fill="none"/>
         ${selected || isConnectedToSelected ? `<path d="${path(from, to)}" stroke="${color}" stroke-width="${selected ? 10 : 7}" opacity="${matchesFilter ? 0.22 : 0.04}" fill="none"/>` : ''}
-        <path class="rt-cable-line" d="${path(from, to)}" stroke="${color}" stroke-width="${strokeWidth}" stroke-opacity="${strokeOpacity}" ${verdict === 'incompatible' ? 'stroke-dasharray="7 5"' : ''} fill="none"/>
+        <path class="rt-cable-line" data-cable="${esc(cable.id)}" d="${path(from, to)}" stroke="${color}" stroke-width="${strokeWidth}" stroke-opacity="${strokeOpacity}" ${verdict === 'incompatible' ? 'stroke-dasharray="7 5"' : ''} fill="none"/>
         <rect x="${middle.x - labelWidth / 2}" y="${middle.y - 11}" width="${labelWidth}" height="22" rx="6" fill="#0c192b" stroke="${selected ? color : isConnectedToSelected ? color : '#293e57'}" opacity="${matchesFilter ? 1 : 0.12}"/>
         <text x="${middle.x}" y="${middle.y + 3.5}" text-anchor="middle" fill="${color}" font-size="9" opacity="${matchesFilter ? 1 : 0.2}">${esc(label.length > 27 ? label.slice(0, 26) + '…' : label)}</text>
       </g>`;
@@ -198,7 +198,17 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
       if (!device.locked) interaction = { type: 'node', id: device.id, start: world(event), origin: clone(device.position || { x: 0, y: 0 }), moved: false };
       else announce('This device is locked. Unlock it in the inspector to move it.');
     } else if (cable && event.button === 0 && !spacePressed) {
-      cancelWire(); setSelection({ type: 'cable', id: cable.dataset.cable });
+      cancelWire();
+      if (root.classList.contains('is-simulating') || root.closest('.is-simulating')) {
+        const cid = cable.dataset.cable;
+        cable.classList.toggle('is-severed');
+        cable.querySelectorAll('path.rt-cable-line').forEach(p => p.classList.toggle('rt-cable-severed'));
+        const isCut = cable.classList.contains('is-severed');
+        announce(isCut ? 'Cable severed (Fault injected).' : 'Cable restored.');
+        root.dispatchEvent(new CustomEvent('rt:simulate-cut', { bubbles: true, detail: { cableId: cid, severed: isCut } }));
+        return;
+      }
+      setSelection({ type: 'cable', id: cable.dataset.cable });
     } else {
       if (wire) cancelWire();
       interaction = { type: 'pan', start: screen(event), origin: { ...pan }, moved: false };

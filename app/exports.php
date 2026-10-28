@@ -206,18 +206,102 @@ function rt_export_pdf(array $project,array $catalog): string
     return $pdf.'trailer'."\n<< /Size ".(count($objects)+1).' /Root 1 0 R >>'."\nstartxref\n".$xref."\n%%EOF\n";
 }
 
+function rt_export_dxf(array $project, array $catalog): string
+{
+    $graph=$project['graph'];
+    $layout=rt_export_diagram_geometry($graph,$catalog);
+    $nodes=$layout['nodes'];
+
+    $dxf = "0\nSECTION\n2\nHEADER\n9\n\$ACADVER\n1\nAC1009\n0\nENDSEC\n";
+    $dxf .= "0\nSECTION\n2\nTABLES\n0\nTABLE\n2\nLAYER\n70\n7\n";
+    $layers = [
+        'AV_EQUIPMENT' => 7,
+        'AV_PORTS' => 1,
+        'AV_CABLES_VIDEO' => 4,
+        'AV_CABLES_AUDIO' => 3,
+        'AV_CABLES_DATA' => 5,
+        'AV_CABLES_POWER' => 2,
+        'AV_TEXT' => 7,
+    ];
+    foreach($layers as $name => $color) {
+        $dxf .= "0\nLAYER\n2\n$name\n70\n0\n62\n$color\n6\nCONTINUOUS\n";
+    }
+    $dxf .= "0\nENDTAB\n0\nENDSEC\n";
+    $dxf .= "0\nSECTION\n2\nENTITIES\n";
+
+    $line = static fn(string $layer, float $x1, float $y1, float $x2, float $y2): string =>
+        "0\nLINE\n8\n$layer\n10\n$x1\n20\n$y1\n30\n0.0\n11\n$x2\n21\n$y2\n31\n0.0\n";
+    $text = static function(string $layer, float $x, float $y, float $h, string $str): string {
+        $clean = preg_replace('~[^a-zA-Z0-9 _.:,()/-]~', ' ', $str) ?? 'item';
+        return "0\nTEXT\n8\n$layer\n10\n$x\n20\n$y\n30\n0.0\n40\n$h\n1\n$clean\n";
+    };
+
+    foreach($nodes as $node) {
+        $x = (float)$node['x'];
+        $y = -(float)$node['y'];
+        $w = 260.0;
+        $h = (float)$node['height'];
+        $dxf .= $line('AV_EQUIPMENT', $x, $y, $x + $w, $y);
+        $dxf .= $line('AV_EQUIPMENT', $x + $w, $y, $x + $w, $y - $h);
+        $dxf .= $line('AV_EQUIPMENT', $x + $w, $y - $h, $x, $y - $h);
+        $dxf .= $line('AV_EQUIPMENT', $x, $y - $h, $x, $y);
+
+        $dxf .= $text('AV_TEXT', $x + 10, $y - 25, 12.0, (string)$node['device']['label']);
+        $dxf .= $text('AV_TEXT', $x + 10, $y - 45, 9.0, (string)($node['definition']['name'] ?? ''));
+
+        foreach($node['definition']['ports'] ?? [] as $index => $port) {
+            $py = $y - 74 - ($index * 20);
+            $dxf .= "0\nCIRCLE\n8\nAV_PORTS\n10\n$x\n20\n$py\n30\n0.0\n40\n3.0\n";
+            $dxf .= "0\nCIRCLE\n8\nAV_PORTS\n10\n" . ($x + $w) . "\n20\n$py\n30\n0.0\n40\n3.0\n";
+            $dxf .= $text('AV_TEXT', $x + 15, $py - 3, 7.5, (string)$port['label']);
+        }
+    }
+
+    foreach($graph['cables'] as $cable) {
+        $a = $nodes[$cable['sourceDeviceId']] ?? null;
+        $b = $nodes[$cable['targetDeviceId']] ?? null;
+        if(!$a || !$b) continue;
+        $sourceIndex = array_search($cable['sourcePortId'], array_column($a['definition']['ports'] ?? [], 'id'), true);
+        $targetIndex = array_search($cable['targetPortId'], array_column($b['definition']['ports'] ?? [], 'id'), true);
+        $ax = $a['x'] + 260.0;
+        $ay = -($a['y'] + 74 + (int)$sourceIndex * 20);
+        $bx = (float)$b['x'];
+        $by = -($b['y'] + 74 + (int)$targetIndex * 20);
+
+        $signal = 'video';
+        foreach($a['definition']['ports'] ?? [] as $p) {
+            if(($p['id'] ?? '') === $cable['sourcePortId']) { $signal = $p['signal'] ?? 'video'; break; }
+        }
+        $layer = match($signal) {
+            'audio' => 'AV_CABLES_AUDIO',
+            'data' => 'AV_CABLES_DATA',
+            'power' => 'AV_CABLES_POWER',
+            default => 'AV_CABLES_VIDEO',
+        };
+
+        $dxf .= $line($layer, $ax, $ay, $bx, $by);
+        $midX = ($ax + $bx) / 2;
+        $midY = ($ay + $by) / 2 + 5;
+        $dxf .= $text($layer, $midX, $midY, 8.0, (string)($cable['label'] . ($cable['length'] !== null ? ' (' . $cable['length'] . 'm)' : '')));
+    }
+
+    $dxf .= "0\nENDSEC\n0\nEOF\n";
+    return $dxf;
+}
+
 /** Native downloads; returns after writing so the route may exit and tests may capture. */
 function rt_export(string $format,string $type,array $project,array $catalog): void
 {
-    if(!in_array($format,['json','csv','svg','pdf','xlsx'],true))throw new InvalidArgumentException('Unsupported export format.');
+    if(!in_array($format,['json','csv','svg','pdf','xlsx','dxf'],true))throw new InvalidArgumentException('Unsupported export format.');
     if(!in_array($type,['bom','cables','connections'],true))throw new InvalidArgumentException('Unsupported document type.');
-    $mime=['json'=>'application/json; charset=utf-8','csv'=>'text/csv; charset=utf-8','svg'=>'image/svg+xml; charset=utf-8','pdf'=>'application/pdf','xlsx'=>'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+    $mime=['json'=>'application/json; charset=utf-8','csv'=>'text/csv; charset=utf-8','svg'=>'image/svg+xml; charset=utf-8','pdf'=>'application/pdf','xlsx'=>'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','dxf'=>'application/dxf'];
     if($format==='json'){
         $used=array_unique(array_column($project['graph']['devices'],'definitionId'));
         $definitions=array_values(array_filter($catalog,static fn(array $definition):bool=>in_array($definition['id'],$used,true)));
         $body=json_encode(['format'=>'routetech','version'=>1,'exportedAt'=>gmdate('c'),'project'=>$project,'definitions'=>$definitions],JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
     }elseif($format==='svg')$body=rt_export_svg($project,$catalog);
     elseif($format==='pdf')$body=rt_export_pdf($project,$catalog);
+    elseif($format==='dxf')$body=rt_export_dxf($project,$catalog);
     else{$rows=rt_export_rows($type,$project,$catalog);$columns=rt_export_columns($type);$body=$format==='csv'?rt_export_csv($rows,$columns):rt_export_xlsx($rows,$columns,ucfirst($type));}
     $name=preg_replace('/[^a-zA-Z0-9_-]+/','-',(string)$project['name']);$name=trim(substr($name??'project',0,70),'-')?:'project';
     if(!headers_sent()){
