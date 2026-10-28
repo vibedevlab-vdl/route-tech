@@ -121,7 +121,7 @@ When Codex runs in this repository:
   - When `ROUTETECH_DATA_DIR` is set (e.g. during test runs in `tests/http_security.php`), the backend automatically routes to SQLite for process isolation, preventing test pollution of the live database.
 * **SQL Schema & Backup Dump:**
   - `database/schema.sql`: Full DDL schema for all tables (`users`, `catalog`, `projects`, `project_definitions`, `templates`, `assets`, `settings`, `login_attempts`, `audit`).
-  - `database/routetech.sql`: Complete MariaDB dump containing the schema, 40 seeded AV equipment definitions, and 5 studio project templates ready for immediate import in phpMyAdmin.
+  - `database/routetech.sql`: Complete MariaDB dump containing the schema, 68 seeded AV equipment definitions, and 5 studio project templates ready for immediate import in phpMyAdmin.
 * **SQL Compatibility Fixes:**
   - Backticked `` `key` `` reserved word across settings queries (`app/catalog.php`, `api/index.php`).
   - Replaced SQLite-specific `ORDER BY rowid` with portable `ORDER BY id` in `app/catalog.php` and `app/projects.php`.
@@ -130,4 +130,22 @@ When Codex runs in this repository:
   ```bash
   php tests/mysql_verification.php
   ```
+
+---
+
+## 6. Expanded Equipment Library (68 Items, Oct 28, 2026)
+
+The generic equipment library in `app/seeds.php` was expanded from 40 to **68 items** across 11 studio categories to support professional broadcast, podcast, live streaming, networking, and conference room designs:
+
+* **Cameras & Video:** Studio Camera, Video Switcher, PTZ Broadcast Camera, Studio Teleprompter, 4×4 HDMI Matrix Switcher, 7" Camera Field Monitor, 4-Channel Quad Multiviewer.
+* **Capture & Streaming:** USB Capture Card, Hardware Live Streaming Encoder, Broadcast Macro Controller (Stream Deck).
+* **Audio:** Studio Microphone, Audio Mixer, Powered Speaker, Studio Headphones, USB Audio Interface, Direct Injection Box, Dual Wireless Microphone Receiver, Directional Shotgun Microphone, Table Boundary Microphone, Commercial Audio DSP Processor, Powered Studio Subwoofer, 4-Channel Headphone Amplifier.
+* **Computers & Displays:** Production Computer, Production Laptop, Production Monitor, Room Projector, 75" Interactive Touch Display, Control Tablet / iPad Surface.
+* **Networking:** Network Router, 8-Port Network Switch, 16-Port Managed PoE+ Switch, 24-Port Cat6 Patch Panel, Dante 2×2 Audio Network Bridge, Wireless Access Point, Network Camera, PoE Injector, HDBaseT HDMI Transmitter, HDBaseT HDMI Receiver.
+* **Adapters & Converters:** HDMI Splitter 1×2, USB-C Dock, USB Ethernet Adapter, USB-C HDMI Adapter, HDMI Coupler, HDMI to SDI Converter, SDI to HDMI Converter, 3.5mm to 6.35mm Adapter.
+* **Power & Protection:** DC Power Supply, Power Distribution Strip, 1500VA Rackmount UPS, Power Conditioner & Sequencer.
+* **Lighting & Support:** Studio LED Light, RGBWW LED Pixel Tube Light, DMX Stage Lighting Controller, Camera Tripod, Microphone Stand, Broadcast Microphone Boom Arm.
+* **Furniture & Racks:** Studio Desk, Studio Chair, Equipment Rack.
+* **Cables & Connectors:** HDMI Cable, USB Cable, XLR Cable, Ethernet Cable, TRS Cable, SDI BNC Video Cable, 3.5mm Stereo Aux Cable, IEC C13 Power Cable.
+
 

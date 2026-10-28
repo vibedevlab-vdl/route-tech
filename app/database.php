@@ -53,11 +53,11 @@ function rt_init_mysql(PDO $db): void {
                 $db->exec(file_get_contents($schemaFile));
             }
         }
-        $count = (int)$db->query('SELECT COUNT(*) FROM catalog')->fetchColumn();
-        if ($count === 0) {
-            $insert = $db->prepare('INSERT INTO catalog (id,owner_id,definition,created_at,updated_at) VALUES (?,NULL,?,?,?)');
-            $now = rt_now();
-            foreach (rt_seed_catalog() as $def) {
+        $existing = $db->query('SELECT id FROM catalog WHERE owner_id IS NULL')->fetchAll(PDO::FETCH_COLUMN);
+        $insert = $db->prepare('INSERT INTO catalog (id,owner_id,definition,created_at,updated_at) VALUES (?,NULL,?,?,?)');
+        $now = rt_now();
+        foreach (rt_seed_catalog() as $def) {
+            if (!in_array($def['id'], $existing, true)) {
                 $def['ownerId'] = null;
                 $insert->execute([$def['id'], rt_json_encode($def), $now, $now]);
             }

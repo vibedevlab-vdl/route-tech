@@ -36,7 +36,7 @@ foreach ($expectedTables as $table) {
 // 4. Verify Catalog Seeds
 $catalogCount = (int)$pdo->query("SELECT COUNT(*) FROM catalog")->fetchColumn();
 echo "  [OK] Catalog equipment count: {$catalogCount} items\n";
-if ($catalogCount < 30) throw new RuntimeException("Catalog count too low: {$catalogCount}");
+if ($catalogCount < 60) throw new RuntimeException("Catalog count too low: {$catalogCount}");
 
 // 5. Verify Templates
 $templateCount = (int)$pdo->query("SELECT COUNT(*) FROM templates")->fetchColumn();

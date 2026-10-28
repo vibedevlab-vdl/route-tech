@@ -78,6 +78,106 @@ function rt_seed_catalog(): array
     $add('generic-table','Studio Desk','table','Furniture & Racks','Desk dimensions are a user-adjustable planning estimate',[],[1.8,.8,.75]);
     $add('generic-chair','Studio Chair','chair','Furniture & Racks','Chair geometry is a simplified planning estimate',[],[.6,.6,1.1]);
     $add('generic-rack','Equipment Rack','rack','Furniture & Racks','Rack size and usable capacity unknown',[],[.6,.6,1.2]);
+
+    // --- Extended Professional Studio & AV Library Additions ---
+
+    // Cameras & Video
+    $add('generic-ptz-camera','PTZ Broadcast Camera','camera','Cameras & Video','Robotic pan-tilt-zoom camera with concurrent HDMI, 3G-SDI, and IP streaming output. Supports remote VISCA/NDI control.',[
+        $hdmiOut,$port('sdi-out','3G-SDI OUT','BNC','out','video','source'),$ethernet,$power],[.17,.19,.20],['Video Output'=>'1080p60 / 4K30','Optical Zoom'=>'20x optical','Control'=>'VISCA over IP / NDI / RS-422','PoE'=>'802.3at PoE+ supported']);
+    $add('generic-teleprompter','Studio Teleprompter','monitor','Cameras & Video','17-inch through-the-glass prompter display with 70/30 beamsplitter glass and camera mounting sled.',[
+        $hdmiIn,$power],[.45,.55,.40],['Glass'=>'70/30 Beamsplitter glass','Screen Size'=>'17-inch 400 nits','Resolution'=>'1920x1080']);
+    $add('generic-matrix-switcher','4×4 HDMI Matrix Switcher','switcher','Cameras & Video','Independent 4-input by 4-output cross-point HDMI matrix router with front panel control and RS-232/IP automation.',[
+        $port('hdmi-in-1','HDMI IN 1','HDMI','in','video','sink'),$port('hdmi-in-2','HDMI IN 2','HDMI','in','video','sink'),
+        $port('hdmi-in-3','HDMI IN 3','HDMI','in','video','sink'),$port('hdmi-in-4','HDMI IN 4','HDMI','in','video','sink'),
+        $port('hdmi-out-1','HDMI OUT 1','HDMI','out','video','source'),$port('hdmi-out-2','HDMI OUT 2','HDMI','out','video','source'),
+        $port('hdmi-out-3','HDMI OUT 3','HDMI','out','video','source'),$port('hdmi-out-4','HDMI OUT 4','HDMI','out','video','source'),
+        $port('ip-control','LAN / IP Control','RJ45','bidirectional','control'),$port('ac-in','AC Power IN','IEC C13/C14','in','power','sink')],[.44,.22,.044],['Bandwidth'=>'18 Gbps (HDMI 2.0b)','Control'=>'Web GUI / TCP/IP / RS-232','HDCP'=>'2.2 compliant']);
+    $add('generic-field-monitor','7" Camera Field Monitor','monitor','Cameras & Video','High-brightness on-camera field monitor with HDMI input and loop-through output for directors or focus pullers.',[
+        $hdmiIn,$port('hdmi-loop','HDMI Loop OUT','HDMI','out','video','source'),$port('headphone-out','Audio Monitor OUT','TRS 3.5mm','out','audio','source'),$power],[.19,.03,.12],['Brightness'=>'2200 nits daylight-viewable','Resolution'=>'1920x1200','Power'=>'NP-F battery plate or 12V DC']);
+    $add('generic-multiviewer','4-Channel Quad Multiviewer','switcher','Cameras & Video','Hardware video processor that combines 4 independent HDMI video inputs into a single synchronized quad-split display output.',[
+        $port('hdmi-in-1','HDMI IN 1','HDMI','in','video','sink'),$port('hdmi-in-2','HDMI IN 2','HDMI','in','video','sink'),
+        $port('hdmi-in-3','HDMI IN 3','HDMI','in','video','sink'),$port('hdmi-in-4','HDMI IN 4','HDMI','in','video','sink'),
+        $hdmiOut,$power],[.21,.13,.035],['Output Layouts'=>'Quad split, PIP, 1+3 preview, Fullscreen','Latency'=>'Ultra-low < 1 frame']);
+
+    // Capture & Streaming
+    $add('generic-hardware-encoder','Hardware Live Streaming Encoder','capture','Capture & Streaming','Standalone RTMP/SRT streaming appliance with onboard H.264/H.265 encoding and local SD card recording.',[
+        $hdmiIn,$port('hdmi-loop','HDMI Loop OUT','HDMI','out','video','source'),$port('line-in','3.5mm Audio IN','TRS 3.5mm','in','audio','sink'),$ethernet,$power],[.14,.10,.03],['Protocols'=>'RTMP, RTMPS, SRT, RTSP, HLS','Max Bitrate'=>'30 Mbps','Encoding'=>'H.264 / HEVC hardware']);
+    $add('generic-stream-deck','Broadcast Macro Controller','computer','Capture & Streaming','15 customizable LCD key pad for triggering switcher scenes, audio cues, overlays, and studio automation.',[
+        $port('usb-c','USB-C to Host','USB-C','bidirectional','data','device')],[.12,.085,.025],['Keys'=>'15 customizable LCD keys','Connectivity'=>'USB 2.0 / USB-C bus powered']);
+
+    // Audio
+    $add('generic-wireless-mic','Dual Wireless Microphone Receiver','adapter','Audio','UHF dual-channel true diversity wireless microphone base station with balanced XLR channel outputs.',[
+        $port('xlr-out-a','Channel A OUT','XLR-3','out','audio','source'),$port('xlr-out-b','Channel B OUT','XLR-3','out','audio','source'),
+        $port('mix-out','Mixed Audio OUT','TRS 6.35mm','out','audio','source'),$power],[.22,.18,.044],['Frequency Band'=>'UHF 470 - 698 MHz','Operating Range'=>'Up to 100 m line of sight','Diversity'=>'True diversity analog reception']);
+    $add('generic-shotgun-mic','Directional Shotgun Microphone','microphone','Audio','Supercardioid / lobar interference-tube shotgun microphone for high off-axis rejection in video shoots and dialog.',[
+        $port('xlr-out','XLR OUT','XLR-3','out','audio','source')],[.022,.022,.28],['Polar Pattern'=>'Supercardioid / Lobar','Power Requirement'=>'48V Phantom Power (P48)','Frequency Response'=>'40 Hz - 20 kHz']);
+    $add('generic-boundary-mic','Table Boundary Microphone','microphone','Audio','Low-profile tabletop boundary microphone with half-cardioid pickup pattern for conference tables and meeting rooms.',[
+        $port('xlr-out','XLR Audio OUT','XLR-3','out','audio','source')],[.10,.08,.025],['Pattern'=>'Half-cardioid boundary','Power'=>'11V - 52V Phantom Power','Feature'=>'Programmable touch mute button']);
+    $add('generic-audio-dsp','Commercial Audio DSP Processor','mixer','Audio','4-in / 4-out open architecture digital audio processor with Acoustic Echo Cancellation (AEC), EQ, and routing matrix.',[
+        $port('xlr-in-1','Mic/Line IN 1','XLR-3','in','audio','sink'),$port('xlr-in-2','Mic/Line IN 2','XLR-3','in','audio','sink'),
+        $port('xlr-in-3','Mic/Line IN 3','XLR-3','in','audio','sink'),$port('xlr-in-4','Mic/Line IN 4','XLR-3','in','audio','sink'),
+        $port('xlr-out-1','Line OUT 1','XLR-3','out','audio','source'),$port('xlr-out-2','Line OUT 2','XLR-3','out','audio','source'),
+        $port('xlr-out-3','Line OUT 3','XLR-3','out','audio','source'),$port('xlr-out-4','Line OUT 4','XLR-3','out','audio','source'),
+        $ethernet,$usbDevice,$port('ac-in','AC Power IN','IEC C13/C14','in','power','sink')],[.48,.28,.044],['AEC'=>'Acoustic Echo Cancellation on all mic inputs','Dante'=>'4x4 Dante digital audio network channels','DSP Engine'=>'40-bit floating point']);
+    $add('generic-subwoofer','Powered Studio Subwoofer','speaker','Audio','10-inch active bass reflex subwoofer with stereo crossover inputs and satellite speaker pass-through outputs.',[
+        $port('xlr-in-l','Audio IN Left','XLR-3','in','audio','sink'),$port('xlr-in-r','Audio IN Right','XLR-3','in','audio','sink'),
+        $port('xlr-out-l','Satellite OUT Left','XLR-3','out','audio','source'),$port('xlr-out-r','Satellite OUT Right','XLR-3','out','audio','source'),
+        $port('ac-in','AC Power IN','IEC C13/C14','in','power','sink')],[.36,.40,.38],['Driver'=>'10-inch composite cone','Amplifier'=>'150W Class D','Frequency Range'=>'28 Hz - 150 Hz']);
+    $add('generic-headphone-amp','4-Channel Headphone Amplifier','adapter','Audio','High-power 4-channel stereo headphone distribution unit with independent volume controls and dual master inputs.',[
+        $port('trs-in-l','Main IN Left','TRS 6.35mm','in','audio','sink'),$port('trs-in-r','Main IN Right','TRS 6.35mm','in','audio','sink'),
+        $port('hp-out-1','Headphone OUT 1','TRS 6.35mm','out','audio','source'),$port('hp-out-2','Headphone OUT 2','TRS 6.35mm','out','audio','source'),
+        $port('hp-out-3','Headphone OUT 3','TRS 6.35mm','out','audio','source'),$port('hp-out-4','Headphone OUT 4','TRS 6.35mm','out','audio','source'),
+        $power],[.22,.14,.045],['Outputs'=>'4x independent high-current amplifier stages','Impedance Range'=>'16 - 600 Ohms']);
+
+    // Computers & Displays
+    $add('generic-interactive-touch','75" Interactive Touch Display','monitor','Computers & Displays','Commercial 4K Ultra-HD interactive collaboration screen with 20-point multi-touch, USB HID touch passback, and internal PC slot.',[
+        $hdmiIn,$port('hdmi-in-2','HDMI IN 2','HDMI','in','video','sink'),$port('touch-out','USB Touch Return','USB-B','bidirectional','data','device'),
+        $ethernet,$port('ac-in','AC Power IN','IEC C13/C14','in','power','sink')],[1.71,.10,1.02],['Panel'=>'75-inch 4K UHD 3840x2160','Touch Technology'=>'Zero-bonding 20-point Infrared Touch','Brightness'=>'450 cd/m²']);
+    $add('generic-tablet','Control Tablet / iPad Surface','computer','Computers & Displays','11-inch touchscreen control surface running digital mixer remote control, camera shading, or teleprompter app.',[
+        $port('usb-c','USB-C Host/Charge','USB-C','bidirectional','data','host')],[.25,.18,.008],['Screen'=>'11-inch Liquid Retina','Networking'=>'Wi-Fi 6E / Bluetooth 5.3','Control App'=>'Companion / Mixing Station / PTZ Control']);
+
+    // Networking
+    $ports16=[];for($i=1;$i<=16;$i++)$ports16[]=$port('port-'.$i,'Port '.$i,'RJ45','bidirectional','data');
+    $add('generic-switch-16-poe','16-Port Managed PoE+ Switch','network','Networking','Layer 2+ managed rackmount switch with 16 Gigabit PoE+ ports (802.3at) and 2 SFP fiber uplink ports. 250W PoE budget.',
+        array_merge($ports16,[$port('ac-in','AC Power IN','IEC C13/C14','in','power','sink')]),[.44,.26,.044],['PoE Standards'=>'IEEE 802.3af/at PoE+ on all 16 ports','PoE Budget'=>'250W total system budget','VLAN / QoS'=>'Dante & NDI QoS prioritization supported']);
+    $ports24=[];for($i=1;$i<=24;$i++)$ports24[]=$port('p-'.$i,'Port '.$i,'RJ45','bidirectional','data');
+    $add('generic-patch-panel','24-Port Cat6 Patch Panel','network','Networking','1U 19-inch rackmount patch panel with 24 shielded RJ45 female-to-female feedthrough couplers for clean studio rack cabling.',
+        $ports24,[.48,.08,.044],['Standard'=>'TIA/EIA-568-C.2 Cat6 Shielded (10GBASE-T up to 55m)','Configuration'=>'1U 24-Port Keystone Feedthrough']);
+    $add('generic-dante-bridge','Dante 2×2 Audio Network Bridge','adapter','Networking','Compact PoE-powered network audio interface providing 2 channels of analog audio input and 2 channels output over Dante IP.',[
+        $port('ethernet','Dante Primary / PoE','RJ45','bidirectional','data'),
+        $port('xlr-in-1','Analog Audio IN 1','XLR-3','in','audio','sink'),$port('xlr-in-2','Analog Audio IN 2','XLR-3','in','audio','sink'),
+        $port('xlr-out-1','Analog Audio OUT 1','XLR-3','out','audio','source'),$port('xlr-out-2','Analog Audio OUT 2','XLR-3','out','audio','source')],[.12,.08,.03],['Network Protocol'=>'Audinate Dante / AES67','Sample Rates'=>'44.1, 48, 96 kHz / 24-bit','PoE'=>'802.3af Class 1 (PoE powered)']);
+    $add('generic-hdbaset-tx','HDBaseT HDMI Transmitter','adapter','Networking','Extends uncompressed 4K HDMI video, bi-directional RS-232, and power (PoC) over a single Cat6/7 cable up to 100 meters.',[
+        $hdmiIn,$port('hdbaset-out','HDBaseT Link OUT','RJ45','bidirectional','data'),$power],[.11,.07,.024],['Transmission Distance'=>'100 m @ 1080p, 70 m @ 4K60 (4:2:0)','Cable Requirement'=>'Cat6a / Cat7 Shielded Twisted Pair','PoC'=>'Power over Cable bi-directional']);
+    $add('generic-hdbaset-rx','HDBaseT HDMI Receiver','adapter','Networking','Receives uncompressed HDMI video, bi-directional RS-232, and power from an HDBaseT transmitter over Cat6/7 cable.',[
+        $port('hdbaset-in','HDBaseT Link IN','RJ45','bidirectional','data'),$hdmiOut,$power],[.11,.07,.024],['Transmission Distance'=>'100 m @ 1080p, 70 m @ 4K60','HDCP'=>'HDCP 2.2 compliant']);
+
+    // Power & Protection
+    $add('generic-ups','1500VA Rackmount UPS','power','Power','True sine wave battery backup power supply with surge protection and USB/SNMP network monitoring card.',[
+        $port('ac-in','Main Utility IN','IEC C13/C14','in','power','sink'),
+        $port('ac-out-1','Battery Outlet 1','IEC C13/C14','out','power','source'),$port('ac-out-2','Battery Outlet 2','IEC C13/C14','out','power','source'),
+        $port('ac-out-3','Battery Outlet 3','IEC C13/C14','out','power','source'),$port('ac-out-4','Battery Outlet 4','IEC C13/C14','out','power','source'),
+        $port('usb-data','UPS Management','USB-B','bidirectional','data','device')],[.44,.48,.088],['Capacity'=>'1500VA / 1350 Watts','Waveform'=>'Pure Sine Wave','Transfer Time'=>'4 ms typical']);
+    $add('generic-power-conditioner','Power Conditioner & Sequencer','power','Power','19-inch 1U power distribution conditioner with linear filtering, high-voltage surge shutdown, and 3-stage delayed power sequencing.',[
+        $port('ac-in','Main Utility IN','IEC C13/C14','in','power','sink'),
+        $port('ac-out-1','Sequenced Bank 1','IEC C13/C14','out','power','source'),$port('ac-out-2','Sequenced Bank 2','IEC C13/C14','out','power','source'),
+        $port('ac-out-3','Sequenced Bank 3','IEC C13/C14','out','power','source')],[.48,.27,.044],['Current Rating'=>'16A continuous (230V/120V)','Protection'=>'Extreme Voltage Shutdown (EVS)','Sequencing'=>'3 delayed turn-on zones to protect speakers']);
+
+    // Lighting & Support
+    $add('generic-rgb-tube-light','RGBWW LED Pixel Tube Light','light','Lighting & Support','1-meter handheld or magnetic mount wireless RGBWW pixel tube with internal battery, wireless DMX (CRMX), and Bluetooth app control.',[
+        $power,$port('usb-c','USB-C Data & Charge','USB-C','bidirectional','data','device')],[.045,.045,1.00],['Color Temp'=>'2000K - 10000K + full RGB gamut','CRI / TLCI'=>'96+ / 98+','Battery Runtime'=>'Approx. 2 hours at 100% output']);
+    $add('generic-dmx-controller','DMX Stage Lighting Controller','switcher','Lighting & Support','Standard 512-channel DMX operator console with faders, scene presets, chases, and USB backup for studio fixtures and moving heads.',[
+        $port('dmx-out','DMX-512 OUT','XLR-3','out','control','source'),$power,$usbHost],[.48,.13,.07],['Universes'=>'1 DMX-512 universe (512 channels)','Faders'=>'16 channel faders + speed/fade controls']);
+    $add('generic-boom-arm','Broadcast Microphone Boom Arm','tripod','Lighting & Support','Heavy-duty studio swivel boom arm with integrated cable channel and internal springs for quiet on-air microphone positioning.',
+        [],[.10,.10,.85],['Payload'=>'Supports microphones up to 2.0 kg','Reach'=>'Horizontal reach 98 cm','Rotation'=>'360 degree base rotation']);
+
+    // Cables & Connectors
+    $add('generic-cable-sdi','SDI BNC Video Cable','cable','Cables & Connectors','Unassigned spare/accessory item; routed connections are counted separately',[
+        $port('end-a','End A','BNC','bidirectional','video'),$port('end-b','End B','BNC','bidirectional','video')],[.06,.06,.015],['Length'=>'Unknown; enter nominal length on routed cable','Impedance'=>'75 Ohm precision broadcast coaxial']);
+    $add('generic-cable-aux','3.5mm Stereo Aux Cable','cable','Cables & Connectors','Unassigned spare/accessory item; routed connections are counted separately',[
+        $port('end-a','End A','TRS 3.5mm','bidirectional','audio'),$port('end-b','End B','TRS 3.5mm','bidirectional','audio')],[.06,.06,.015],['Length'=>'Unknown; enter nominal length on routed cable']);
+    $add('generic-cable-power','IEC C13 Power Cable','cable','Cables & Connectors','Unassigned spare/accessory item; routed connections are counted separately',[
+        $port('end-a','End A','IEC C13/C14','bidirectional','power'),$port('end-b','End B','AC unspecified','bidirectional','power')],[.06,.06,.02],['Length'=>'Unknown; enter nominal length on routed cable','Rating'=>'250V / 10A']);
     foreach ([['hdmi','HDMI Cable','HDMI','video'],['usb','USB Cable','USB-C','data'],['xlr','XLR Cable','XLR-3','audio'],['ethernet','Ethernet Cable','RJ45','data'],['trs','TRS Cable','TRS 6.35mm','audio']] as [$id,$name,$connector,$signal]) {
         $add('generic-cable-'.$id,$name,'cable','Cables & Connectors','Unassigned spare/accessory item; routed connections are counted separately',[
             $port('end-a','End A',$connector,'bidirectional',$signal),$port('end-b','End B',$connector,'bidirectional',$signal)],[.06,.06,.015],['Length'=>'Unknown; enter nominal length on routed cable']);
