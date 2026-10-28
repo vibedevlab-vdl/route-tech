@@ -239,6 +239,18 @@ All 10 major industry-grade AV/IT engineering tools have been fully implemented 
     - **Files:** `app/exports.php`, `api/index.php`, `views/exports.php`, `assets/js/pages.js`, `tests/domain_exports.php`, `tests/http_security.php`
     - **Feature:** Native DXF ASCII export with distinct layers (`AV_EQUIPMENT`, `AV_PORTS`, `AV_CABLES_VIDEO`, `AV_CABLES_AUDIO`, `AV_CABLES_DATA`, `AV_CABLES_POWER`, `AV_TEXT`) compatible with AutoCAD, Vectorworks, and Revit.
 
+---
+
+## 10. Public Dashboard Guide, About Section, and Vibe Dev Lab Developer Info (Oct 28, 2026)
+
+- **Files:** `views/dashboard.php`, `index.php`, `app/ui.php`, `assets/js/ui.js`, `assets/css/app.css`
+- **Features Implemented:**
+  1. **Quick Start Guide (Cara Penggunaan Dasar):** 5-step interactive workflow on the dashboard explaining project creation, 2D schematic routing with color-coded signal lines, 3D metric spatial room placement with automated cable length estimation, signal simulation & AI Studio Assistant audits, and 19" rack design with CAD DXF/BOM/RAB export.
+  2. **About RouteTech (Tentang Platform & Tujuan):** Details platform objectives—eliminating on-site cabling errors, accelerating equipment procurement estimates, and bridging 2D schematic planning with 3D physical reality. Highlights 8 core platform strengths.
+  3. **Developer Identity (Vibe Dev Lab):** Prominently features creator profile for **"Vibe Dev Lab"** with modern gradient brand mark.
+  4. **Direct Developer Contact:** Displays developer contact **"082375429293"** with direct WhatsApp deep-link (`https://wa.me/6282375429293`) and one-tap telephone calling (`tel:082375429293`), featured both in the dedicated developer card and the persistent global application footer.
+
+
 
 
 
