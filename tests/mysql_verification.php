@@ -38,6 +38,13 @@ $catalogCount = (int)$pdo->query("SELECT COUNT(*) FROM catalog")->fetchColumn();
 echo "  [OK] Catalog equipment count: {$catalogCount} items\n";
 if ($catalogCount < 60) throw new RuntimeException("Catalog count too low: {$catalogCount}");
 
+// Verify real-world brands are populated
+$shureMic = $pdo->query("SELECT definition FROM catalog WHERE id='generic-microphone'")->fetchColumn();
+if (!str_contains((string)$shureMic, 'Shure') || !str_contains((string)$shureMic, 'SM7B')) {
+    throw new RuntimeException("Microphone does not contain expected Shure SM7B specification");
+}
+echo "  [OK] Verified real-world brand specs populated in catalog (Shure SM7B)\n";
+
 // 5. Verify Templates
 $templateCount = (int)$pdo->query("SELECT COUNT(*) FROM templates")->fetchColumn();
 echo "  [OK] Templates count: {$templateCount} templates\n";

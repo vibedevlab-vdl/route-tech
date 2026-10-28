@@ -55,11 +55,15 @@ function rt_init_mysql(PDO $db): void {
         }
         $existing = $db->query('SELECT id FROM catalog WHERE owner_id IS NULL')->fetchAll(PDO::FETCH_COLUMN);
         $insert = $db->prepare('INSERT INTO catalog (id,owner_id,definition,created_at,updated_at) VALUES (?,NULL,?,?,?)');
+        $update = $db->prepare('UPDATE catalog SET definition=?, updated_at=? WHERE id=? AND owner_id IS NULL');
         $now = rt_now();
         foreach (rt_seed_catalog() as $def) {
-            if (!in_array($def['id'], $existing, true)) {
-                $def['ownerId'] = null;
-                $insert->execute([$def['id'], rt_json_encode($def), $now, $now]);
+            $def['ownerId'] = null;
+            $json = rt_json_encode($def);
+            if (in_array($def['id'], $existing, true)) {
+                $update->execute([$json, $now, $def['id']]);
+            } else {
+                $insert->execute([$def['id'], $json, $now, $now]);
             }
         }
         $tplCount = (int)$db->query('SELECT COUNT(*) FROM templates')->fetchColumn();

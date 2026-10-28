@@ -133,19 +133,20 @@ When Codex runs in this repository:
 
 ---
 
-## 6. Expanded Equipment Library (68 Items, Oct 28, 2026)
+## 6. Real-World Commercial Equipment Library (68 Market Items, Oct 28, 2026)
 
-The generic equipment library in `app/seeds.php` was expanded from 40 to **68 items** across 11 studio categories to support professional broadcast, podcast, live streaming, networking, and conference room designs:
+All **68 equipment items** in `app/seeds.php` and the database catalog have been thoroughly researched and upgraded from generic placeholders to actual commercial brands, official market models, authentic manufacturer dimensions, and detailed technical specifications:
 
-* **Cameras & Video:** Studio Camera, Video Switcher, PTZ Broadcast Camera, Studio Teleprompter, 4×4 HDMI Matrix Switcher, 7" Camera Field Monitor, 4-Channel Quad Multiviewer.
-* **Capture & Streaming:** USB Capture Card, Hardware Live Streaming Encoder, Broadcast Macro Controller (Stream Deck).
-* **Audio:** Studio Microphone, Audio Mixer, Powered Speaker, Studio Headphones, USB Audio Interface, Direct Injection Box, Dual Wireless Microphone Receiver, Directional Shotgun Microphone, Table Boundary Microphone, Commercial Audio DSP Processor, Powered Studio Subwoofer, 4-Channel Headphone Amplifier.
-* **Computers & Displays:** Production Computer, Production Laptop, Production Monitor, Room Projector, 75" Interactive Touch Display, Control Tablet / iPad Surface.
-* **Networking:** Network Router, 8-Port Network Switch, 16-Port Managed PoE+ Switch, 24-Port Cat6 Patch Panel, Dante 2×2 Audio Network Bridge, Wireless Access Point, Network Camera, PoE Injector, HDBaseT HDMI Transmitter, HDBaseT HDMI Receiver.
-* **Adapters & Converters:** HDMI Splitter 1×2, USB-C Dock, USB Ethernet Adapter, USB-C HDMI Adapter, HDMI Coupler, HDMI to SDI Converter, SDI to HDMI Converter, 3.5mm to 6.35mm Adapter.
-* **Power & Protection:** DC Power Supply, Power Distribution Strip, 1500VA Rackmount UPS, Power Conditioner & Sequencer.
-* **Lighting & Support:** Studio LED Light, RGBWW LED Pixel Tube Light, DMX Stage Lighting Controller, Camera Tripod, Microphone Stand, Broadcast Microphone Boom Arm.
-* **Furniture & Racks:** Studio Desk, Studio Chair, Equipment Rack.
-* **Cables & Connectors:** HDMI Cable, USB Cable, XLR Cable, Ethernet Cable, TRS Cable, SDI BNC Video Cable, 3.5mm Stereo Aux Cable, IEC C13 Power Cable.
+* **Cameras & Video:** Blackmagic Design Studio Camera 4K Pro G2, Blackmagic Design ATEM Mini Pro Switcher, Canon CR-N300 4K PTZ Camera, Prompter People ProLine Plus 17 Teleprompter, Kramer VS-44H2 4K60 Matrix, Atomos Shinobi 7 Field Monitor, Decimator DMON-QUAD Multiviewer.
+* **Capture & Streaming:** Elgato Cam Link 4K, YoloLiv YoloBox Pro, Elgato Stream Deck MK.2.
+* **Audio:** Shure SM7B Vocal Microphone, RØDE RØDECaster Pro II, Yamaha HS8 Studio Monitor, Audio-Technica ATH-M50x Headphones, Focusrite Scarlett 2i2 4th Gen, Radial ProDI Passive Direct Box, Sennheiser EW 100 G4 Wireless System, Sennheiser MKH 416 Shotgun Mic, Shure Microflex MX393/C Boundary Mic, Biamp TesiraFORTÉ DAN AI DSP, Yamaha HS8S Studio Subwoofer, Behringer HA400 Microamp Headphone Amp.
+* **Computers & Displays:** Apple Mac Studio (M2 Ultra), Apple MacBook Pro 16" (M3 Max), Dell UltraSharp U2723QE 4K Monitor, Epson EB-PU1007W 7000L Laser Projector, Samsung Flip Pro WM75B 75" Touchscreen, Apple iPad Pro 11" (M4).
+* **Networking & AV-over-IP:** Ubiquiti UniFi Dream Machine Pro, Netgear M4250-8G2XF-PoE+ AV Switch, Ubiquiti UniFi Switch Pro 16 PoE, Ubiquiti UniFi U6 Pro Access Point, Ubiquiti UniFi Protect G5 Pro Camera, TP-Link TL-PoE160S PoE+ Injector, Panduit 24-Port Shielded Patch Panel, Audinate Dante AVIO 2-In/2-Out Bridge, Extron DTP T HWP 4K 231 D Transmitter, Extron DTP R HWP 4K 231 D Receiver.
+* **Adapters & Converters:** Monoprice Blackbird 4K 1×2 Splitter, CalDigit TS4 Thunderbolt 4 Station, Belkin USB-C to Gigabit Ethernet, Anker PowerExpand USB-C to HDMI, Cable Matters 4K HDMI Keystone Coupler, Blackmagic Micro Converter HDMI to SDI 3G, Blackmagic Micro Converter SDI to HDMI 3G, Hosa GPM-103 3.5mm to 6.35mm Adapter.
+* **Power & Protection:** Mean Well GST60A12-P1J 12V 5A Supply, Tripp Lite PS-615-HG Hospital-Grade Strip, APC Smart-UPS 1500VA LCD RM 2U (SMT1500RM2U), Furman PL-PLUS C 15A Power Conditioner.
+* **Lighting & Support:** Aputure Amaran 200d S Daylight Monolight, Nanlite PavoTube II 30C 4' RGBWW Tube, ADJ DMX Operator 384 Console, Manfrotto 504HD Fluid Video Tripod System, König & Meyer 210/9 Telescopic Boom Stand, RØDE PSA1+ Professional Studio Arm.
+* **Furniture & Racks:** Output Platform Studio Desk, Herman Miller Aeron Chair (Size B), Middle Atlantic ERK-2125 21U Equipment Rack.
+* **Cables & Connectors:** Kramer C-HM/HM/PRO Ultra-High Speed HDMI Cable, Anker PowerLine III Flow USB-C Cable, Mogami Gold Studio Neglex Quad XLR Cable, Belden 10GXE00 Cat6A Shielded Patch Cable, Mogami Gold Balanced 1/4" TRS Patch Cable, Canare 12G-SDI 75-Ohm BNC Video Cable, Hosa CMM-100 3.5mm Stereo Aux Cable, Tripp Lite Heavy-Duty IEC C13 Power Cord.
+
 
 
