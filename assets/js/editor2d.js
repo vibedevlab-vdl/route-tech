@@ -26,7 +26,7 @@ const ICONS = {
 /** Interactive port graph. Node positions are intentionally independent of 3D transforms. */
 export function mountEditor(container, { graph: initial, catalog, onChange = () => {}, onSelect = () => {} }) {
   let graph = clone(initial), selection = null, interaction = null, wire = null;
-  let zoom = .9, pan = { x: 42, y: 48 }, snap = true, destroyed = false, hintTimer;
+  let zoom = .9, pan = { x: 42, y: 48 }, snap = true, destroyed = false, hintTimer, activeSignalFilter = 'all';
   const definitions = new Map(catalog.map(item => [item.id, item]));
   const id = uid('canvas');
   container.innerHTML = `<div class="rt-editor rt-editor-2d" tabindex="0" aria-label="Interactive equipment routing designer">
@@ -37,7 +37,13 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
     </svg>
     <div class="rt-editor-corner"><span class="rt-live-dot"></span><span>ROUTING CANVAS</span><span class="rt-canvas-count"></span></div>
     <div class="rt-editor-empty" hidden><div class="rt-empty-diagram">＋</div><strong>Your signal flow starts here</strong><p>Add equipment from the library, then connect its ports.</p></div>
-    <div class="rt-editor-legend"><span><i style="background:#9b8afb"></i>Video</span><span><i style="background:#42d5bc"></i>Audio</span><span><i style="background:#46b7f3"></i>Data</span><span><i style="background:#f3be61"></i>Power</span></div>
+    <div class="rt-editor-legend" role="toolbar" aria-label="Signal category filters">
+      <button type="button" class="rt-legend-btn active" data-signal="all">All</button>
+      <button type="button" class="rt-legend-btn" data-signal="video"><i style="background:#9b8afb"></i>Video</button>
+      <button type="button" class="rt-legend-btn" data-signal="audio"><i style="background:#42d5bc"></i>Audio</button>
+      <button type="button" class="rt-legend-btn" data-signal="data"><i style="background:#46b7f3"></i>Data</button>
+      <button type="button" class="rt-legend-btn" data-signal="power"><i style="background:#f3be61"></i>Power</button>
+    </div>
     <div class="rt-canvas-controls" role="toolbar" aria-label="Canvas controls"><button type="button" data-action="out" aria-label="Zoom out">−</button><span class="rt-zoom-value">90%</span><button type="button" data-action="in" aria-label="Zoom in">＋</button><span class="rt-control-divider"></span><button type="button" data-action="fit" title="Fit diagram (F)" aria-label="Fit diagram">⛶</button><button type="button" data-action="snap" aria-pressed="true" title="Snap to grid">Snap</button></div>
     <div class="rt-editor-hint" role="status">Drag devices to arrange · Connect the colored ports · Scroll to zoom</div>
   </div>`;
@@ -95,21 +101,33 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
       </g>`;
     }).join('');
   }
+  function cableSignal(cable) {
+    const dev = graph.devices.find(d => d.id === cable.sourceDeviceId);
+    const def = definitions.get(dev?.definitionId);
+    const port = def?.ports?.find(p => p.id === cable.sourcePortId);
+    return port?.signal || (cable.type === 'Power' ? 'power' : ['XLR', 'TRS'].includes(cable.type) ? 'audio' : cable.type === 'HDMI' ? 'video' : 'data');
+  }
   function renderCables() {
     cablesLayer.innerHTML = graph.cables.map(cable => {
       const from = portPoint(cable.sourceDeviceId, cable.sourcePortId), to = portPoint(cable.targetDeviceId, cable.targetPortId);
       if (!from || !to) return '';
       const selected = selection?.type === 'cable' && selection.id === cable.id;
-      const verdict = status(cable), color = verdict === 'incompatible' ? '#fb7185' : /^#[0-9a-f]{3,8}$/i.test(cable.color || '') ? cable.color : '#8c9df5';
+      const signal = cableSignal(cable);
+      const matchesFilter = activeSignalFilter === 'all' || activeSignalFilter === signal;
+      const isConnectedToSelected = selection?.type === 'device' && (cable.sourceDeviceId === selection.id || cable.targetDeviceId === selection.id);
+      const verdict = status(cable), color = verdict === 'incompatible' ? '#fb7185' : /^#[0-9a-f]{3,8}$/i.test(cable.color || '') ? cable.color : (COLORS[signal] || '#8c9df5');
       const middle = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
       const label = cable.label || cable.type || 'Cable';
       const labelWidth = Math.min(180, label.length * 5.7 + 24);
-      return `<g class="rt-cable${selected ? ' is-selected' : ''}" data-cable="${esc(cable.id)}" role="button" tabindex="0" aria-label="${esc(`${label}, ${verdict}`)}"><title>${esc(`${label} · ${cable.type} · ${verdict}`)}</title>
+      const strokeWidth = selected ? 3.5 : (isConnectedToSelected ? 3 : 2);
+      const strokeOpacity = !matchesFilter ? 0.08 : (selected || isConnectedToSelected ? 1 : 0.8);
+      const pointerEvents = matchesFilter ? 'auto' : 'none';
+      return `<g class="rt-cable${selected ? ' is-selected' : ''}${isConnectedToSelected ? ' is-connected-selected' : ''}" data-cable="${esc(cable.id)}" role="button" tabindex="0" aria-label="${esc(`${label}, ${verdict}`)}" style="pointer-events:${pointerEvents}"><title>${esc(`${label} · ${cable.type} · ${verdict}`)}</title>
         <path d="${path(from, to)}" stroke="transparent" stroke-width="18" fill="none"/>
-        ${selected ? `<path d="${path(from, to)}" stroke="${color}" stroke-width="9" opacity=".15" fill="none"/>` : ''}
-        <path class="rt-cable-line" d="${path(from, to)}" stroke="${color}" stroke-width="${selected ? 3 : 2}" stroke-opacity="${selected ? 1 : .75}" ${verdict === 'incompatible' ? 'stroke-dasharray="7 5"' : ''} fill="none"/>
-        <rect x="${middle.x - labelWidth / 2}" y="${middle.y - 11}" width="${labelWidth}" height="22" rx="6" fill="#0c192b" stroke="${selected ? color : '#293e57'}"/>
-        <text x="${middle.x}" y="${middle.y + 3.5}" text-anchor="middle" fill="${color}" font-size="9">${esc(label.length > 27 ? label.slice(0, 26) + '…' : label)}</text>
+        ${selected || isConnectedToSelected ? `<path d="${path(from, to)}" stroke="${color}" stroke-width="${selected ? 10 : 7}" opacity="${matchesFilter ? 0.22 : 0.04}" fill="none"/>` : ''}
+        <path class="rt-cable-line" d="${path(from, to)}" stroke="${color}" stroke-width="${strokeWidth}" stroke-opacity="${strokeOpacity}" ${verdict === 'incompatible' ? 'stroke-dasharray="7 5"' : ''} fill="none"/>
+        <rect x="${middle.x - labelWidth / 2}" y="${middle.y - 11}" width="${labelWidth}" height="22" rx="6" fill="#0c192b" stroke="${selected ? color : isConnectedToSelected ? color : '#293e57'}" opacity="${matchesFilter ? 1 : 0.12}"/>
+        <text x="${middle.x}" y="${middle.y + 3.5}" text-anchor="middle" fill="${color}" font-size="9" opacity="${matchesFilter ? 1 : 0.2}">${esc(label.length > 27 ? label.slice(0, 26) + '…' : label)}</text>
       </g>`;
     }).join('');
   }
@@ -263,6 +281,26 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
     if (event.key === 'Escape') { cancelWire(); setSelection(null); }
     if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); event.stopPropagation(); removeSelected(); }
     if (event.key.toLowerCase() === 'f' && !event.metaKey && !event.ctrlKey) { event.preventDefault(); fit(); }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'd' && selection?.type === 'device') {
+      event.preventDefault();
+      const device = graph.devices.find(item => item.id === selection.id);
+      if (device) {
+        const copy = clone(device); copy.id = uid('device'); copy.label += ' copy';
+        copy.position = { x: (copy.position?.x || 0) + 60, y: (copy.position?.y || 0) + 60 };
+        copy.transform = { ...(copy.transform || { x: 0, y: 0, z: 0, rotation: 0 }), x: +((copy.transform?.x || 0) + 0.3).toFixed(3) };
+        graph.devices.push(copy); setSelection({ type: 'device', id: copy.id }); emit(); announce(`${copy.label} duplicated.`);
+      }
+      return;
+    }
+    if (event.key.toLowerCase() === 'l' && !event.metaKey && !event.ctrlKey && selection?.type === 'device') {
+      event.preventDefault();
+      const device = graph.devices.find(item => item.id === selection.id);
+      if (device) {
+        device.locked = !device.locked; renderNodes(); emit();
+        announce(device.locked ? `${device.label} locked.` : `${device.label} unlocked.`);
+      }
+      return;
+    }
     if (event.key === 'Enter') {
       const port = event.target.closest('[data-port]'), node = event.target.closest('[data-node]'), cable = event.target.closest('[data-cable]');
       if (port) { event.preventDefault(); const target = { deviceId: port.dataset.device, portId: port.dataset.port }; if (wire) connect(target); else { wire = target; announce('Tab to another port and press Enter to connect. Escape cancels.'); renderNodes(); } }
@@ -296,6 +334,13 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
     device.position = { x: Math.round((point.x - WIDTH / 2) / 12) * 12, y: Math.round((point.y - 30) / 12) * 12 };
     graph.devices.push(device); setSelection({ type: 'device', id: device.id }); emit(); announce(`${device.label} added. Connect its ports to create cables.`);
   }
+  root.querySelector('.rt-editor-legend').addEventListener('click', e => {
+    const btn = e.target.closest('[data-signal]'); if (!btn) return;
+    activeSignalFilter = btn.dataset.signal;
+    root.querySelectorAll('.rt-editor-legend .rt-legend-btn').forEach(b => b.classList.toggle('active', b === btn));
+    renderCables();
+    announce(activeSignalFilter === 'all' ? 'All signals visible' : `Filter: ${activeSignalFilter} signals highlighted`);
+  });
   svg.addEventListener('pointerdown', down); svg.addEventListener('pointermove', move); svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', cancelPointer);
   svg.addEventListener('wheel', wheel, { passive: false }); root.addEventListener('keydown', keydown); root.addEventListener('keyup', keyup); root.addEventListener('click', controls); root.addEventListener('dragover', dragOver); root.addEventListener('drop', drop); window.addEventListener('blur', blur);
   render();

@@ -74,6 +74,18 @@ Reference: `docs/superpowers/plans/2026-10-27-routetech.md` and `docs/CONTRACT.m
 4. **Git Repository Initialization:**
    - Git repository initialized with `.gitignore` intact so commands like `git status --short`, `git diff`, and `codex review` work without error.
 
+5. **Interactive Signal Filtering & Tracing (Prompt §G2):**
+   - **Files:** `assets/js/editor2d.js`, `assets/css/editors.css`
+   - **Enhancement:** Legend pills are now interactive buttons (`All`, `Video`, `Audio`, `Data`, `Power`). Clicking any category highlights matching cables and dims non-matching ones.
+
+6. **Connected Cable Highlighting in 2D and 3D (Prompt §G2 & §H1):**
+   - **Files:** `assets/js/editor2d.js`, `assets/js/editor3d.js`
+   - **Enhancement:** Selecting any equipment now causes all incoming and outgoing cables to highlight and glow with increased weight and emissive intensity across both 2D and 3D viewports.
+
+7. **Keyboard Productivity Shortcuts (`Cmd/Ctrl+D` and `L`):**
+   - **Files:** `assets/js/editor2d.js`, `assets/js/editor3d.js`
+   - **Enhancement:** Pressing `Cmd/Ctrl+D` immediately duplicates the selected device in both 2D and 3D editors. Pressing `L` toggles position lock.
+
 ---
 
 ## 4. How Codex Should Resume

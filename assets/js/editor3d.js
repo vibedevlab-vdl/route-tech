@@ -227,8 +227,9 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
       points.push(to);
       const route = new CableRoute(points); if (route.total < .0001) continue;
       const selected = selection?.type === 'cable' && selection.id === cable.id;
+      const isConnectedToSelected = selection?.type === 'device' && (cable.sourceDeviceId === selection.id || cable.targetDeviceId === selection.id);
       const color = /^#[0-9a-f]{3,8}$/i.test(cable.color || '') ? cable.color : '#8c8df8';
-      const line = new THREE.Mesh(new THREE.TubeGeometry(route, Math.min(160, Math.max(24, points.length * 14)), selected ? .012 : .007, 6, false), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: selected ? .65 : .14, roughness: .6 }));
+      const line = new THREE.Mesh(new THREE.TubeGeometry(route, Math.min(160, Math.max(24, points.length * 14)), (selected || isConnectedToSelected) ? .012 : .007, 6, false), new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: selected ? .75 : (isConnectedToSelected ? .45 : .14), roughness: .6 }));
       line.userData = { type: 'cable', id: cable.id }; cableGroup.add(line);
       const hit = new THREE.Mesh(new THREE.TubeGeometry(route, Math.max(16, points.length * 8), .035, 4, false), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })); hit.userData = { type: 'cable', id: cable.id }; cableGroup.add(hit);
       cableRoutes.set(cable.id, route); if (selected) addLabel('cable', cable.id, `${cable.label || cable.type} · ≈${route.total.toFixed(2)} m route`);
@@ -348,6 +349,20 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
       }
       device.transform = Object.fromEntries(Object.entries(value).map(([key, val]) => [key, +val.toFixed(5)]));
       renderGraph(); onChange(clone(graph));
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'd' && selection?.type === 'device') {
+      event.preventDefault();
+      const device = graph.devices.find(item => item.id === selection.id);
+      if (device) {
+        const copy = clone(device); copy.id = uid('device'); copy.label += ' copy';
+        copy.position = { x: (copy.position?.x || 0) + 60, y: (copy.position?.y || 0) + 60 };
+        copy.transform = { ...(copy.transform || { x: 0, y: 0, z: 0, rotation: 0 }), x: +((copy.transform?.x || 0) + 0.3).toFixed(3) };
+        graph.devices.push(copy);
+        selection = { type: 'device', id: copy.id };
+        renderGraph(); onSelect({ ...selection }); onChange(clone(graph));
+        hint.textContent = `${copy.label} duplicated.`;
+      }
+      return;
     }
     if (event.key === 'Delete' || event.key === 'Backspace') {
       if (!selection) return; event.preventDefault(); event.stopPropagation();
