@@ -3,7 +3,16 @@ declare(strict_types=1);
 
 function rt_catalog(?array $user = null): array {
     $q=rt_db()->prepare('SELECT definition FROM catalog WHERE owner_id IS NULL OR owner_id=? ORDER BY id');$q->execute([$user['id']??null]);
-    return array_map(fn($row)=>json_decode($row['definition'],true,64,JSON_THROW_ON_ERROR),$q->fetchAll());
+    return array_map(function($row) {
+        $definition=json_decode($row['definition'],true,64,JSON_THROW_ON_ERROR);
+        // Old seeds claimed manufacturer verification in free text, contradicting
+        // their explicit Unknown status. Keep stored user data, but never present
+        // that legacy claim as a completed verification.
+        if(($definition['verification']??'unknown')!=='verified'&&($definition['specs']['Data status']??'')==='Verified against manufacturer specifications') {
+            $definition['specs']['Data status']='Unverified planning data; check the manufacturer documentation';
+        }
+        return $definition;
+    },$q->fetchAll());
 }
 function rt_categories(array $catalog): array { $categories=array_values(array_unique(array_column($catalog,'category')));sort($categories,SORT_NATURAL|SORT_FLAG_CASE);return $categories; }
 function rt_asset_url(string $id): string { return 'api/index.php?route=media/'.$id; }
@@ -41,7 +50,7 @@ function rt_definition(array $body,array $user,string $id,?string $owner): array
         $direction=$port['direction']??null;$signal=$port['signal']??null;$role=$port['role']??null;
         if (!in_array($direction,['in','out','bidirectional'],true)||!in_array($signal,['video','audio','data','power','control'],true)||!in_array($role,[null,'host','device','source','sink'],true))rt_fail(422,'Port direction, signal, or role is invalid.');
         if(isset($port['verified'])&&!is_bool($port['verified']))rt_fail(422,'Port verification must be true or false.');
-        $definition['ports'][]=['id'=>$pid,'label'=>rt_text($port['label']??null,'Port label',120,true),'direction'=>$direction,'connector'=>rt_text($port['connector']??null,'Connector',100,true),'signal'=>$signal,'protocol'=>isset($port['protocol'])?rt_text($port['protocol'],'Protocol',120):null,'role'=>$role,'verified'=>$port['verified']??false];
+        $definition['ports'][]=['id'=>$pid,'label'=>rt_text($port['label']??null,'Port label',120,true),'direction'=>$direction,'connector'=>rt_text($port['connector']??null,'Connector',100,true),'signal'=>$signal,'protocol'=>isset($port['protocol'])?rt_text($port['protocol'],'Protocol',120):null,'role'=>$role,'verified'=>$user['role']==='admin'&&($port['verified']??false)];
     }
     $specs=$body['specs']??[];
     if(!is_array($specs)||count($specs)>100)rt_fail(422,'Specs must be an object of up to 100 text fields.');
@@ -141,4 +150,27 @@ function rt_admin_role(string $id,array $body): array {
     $admin=rt_require_admin();$role=$body['role']??null;if(!in_array($role,['admin','user'],true))rt_fail(422,'Role must be admin or user.');
     return rt_transaction(function(PDO $db)use($id,$role,$admin){$q=$db->prepare('SELECT * FROM users WHERE id=?');$q->execute([$id]);$row=$q->fetch();if(!$row)rt_fail(404,'User not found.');if($role==='user'&&($id===$admin['id']||($row['role']==='admin'&&(int)$db->query("SELECT COUNT(*) FROM users WHERE role='admin'")->fetchColumn()<=1)))rt_fail(409,'You cannot demote yourself or the last administrator.');$db->prepare('UPDATE users SET role=? WHERE id=?')->execute([$role,$id]);$row['role']=$role;rt_audit('admin.role.'.$role,$id);return ['user'=>rt_user_public($row)];});
 }
-function rt_admin_settings(array $body): array { rt_require_admin();$brand=rt_text($body['brand']??null,'Brand name',60,true);rt_db()->prepare("UPDATE settings SET value=? WHERE `key`='brand'")->execute([$brand]);rt_audit('admin.settings');return ['settings'=>['brand'=>$brand]]; }
+function rt_admin_settings(array $body): array {
+    rt_require_admin();
+    $db = rt_db();
+    $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
+    $settings = [];
+    if (isset($body['brand'])) {
+        $brand = rt_text($body['brand'], 'Brand name', 60, true);
+        $db->prepare("UPDATE settings SET value=? WHERE `key`='brand'")->execute([$brand]);
+        $settings['brand'] = $brand;
+    } else {
+        $settings['brand'] = $db->query("SELECT value FROM settings WHERE `key`='brand'")->fetchColumn();
+    }
+    if (array_key_exists('google_client_id', $body)) {
+        $googleClientId = trim((string)$body['google_client_id']);
+        if ($driver === 'sqlite') {
+            $db->prepare("INSERT INTO settings (key,value) VALUES ('google_client_id',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")->execute([$googleClientId]);
+        } else {
+            $db->prepare("INSERT INTO settings (`key`,value) VALUES ('google_client_id',?) ON DUPLICATE KEY UPDATE value=VALUES(value)")->execute([$googleClientId]);
+        }
+        $settings['googleClientId'] = $googleClientId;
+    }
+    rt_audit('admin.settings');
+    return ['settings' => $settings];
+}

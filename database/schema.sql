@@ -1,37 +1,23 @@
--- RouteTech MySQL / MariaDB Schema for XAMPP phpMyAdmin
--- Database: routetech_db
--- Target: http://localhost/phpmyadmin/
-
-CREATE DATABASE IF NOT EXISTS `routetech_db` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `routetech_db`;
-
-SET FOREIGN_KEY_CHECKS = 0;
-
-DROP TABLE IF EXISTS `audit`;
-DROP TABLE IF EXISTS `login_attempts`;
-DROP TABLE IF EXISTS `settings`;
-DROP TABLE IF EXISTS `assets`;
-DROP TABLE IF EXISTS `project_definitions`;
-DROP TABLE IF EXISTS `projects`;
-DROP TABLE IF EXISTS `templates`;
-DROP TABLE IF EXISTS `catalog`;
-DROP TABLE IF EXISTS `users`;
+-- RouteTech schema: select/create the database before importing.
+-- Safe to run again; existing rows and settings are preserved.
 
 -- 1. Users Table
-CREATE TABLE `users` (
+CREATE TABLE IF NOT EXISTS `users` (
   `id` VARCHAR(64) NOT NULL,
   `name` VARCHAR(255) NOT NULL,
   `email` VARCHAR(255) NOT NULL,
+  `google_id` VARCHAR(128) DEFAULT NULL,
   `password_hash` VARCHAR(255) NOT NULL,
   `role` ENUM('admin', 'user') NOT NULL DEFAULT 'user',
   `preferences` LONGTEXT NOT NULL,
   `created_at` VARCHAR(64) NOT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `idx_users_email` (`email`)
+  UNIQUE KEY `idx_users_email` (`email`),
+  KEY `idx_users_google_id` (`google_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 2. Catalog Table (Definitions of equipment)
-CREATE TABLE `catalog` (
+CREATE TABLE IF NOT EXISTS `catalog` (
   `id` VARCHAR(64) NOT NULL,
   `owner_id` VARCHAR(64) DEFAULT NULL,
   `definition` LONGTEXT NOT NULL,
@@ -43,7 +29,7 @@ CREATE TABLE `catalog` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 3. Projects Table
-CREATE TABLE `projects` (
+CREATE TABLE IF NOT EXISTS `projects` (
   `id` VARCHAR(64) NOT NULL,
   `owner_id` VARCHAR(64) NOT NULL,
   `name` VARCHAR(255) NOT NULL,
@@ -59,7 +45,7 @@ CREATE TABLE `projects` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 4. Project Definitions (Join table tracking referenced equipment in projects)
-CREATE TABLE `project_definitions` (
+CREATE TABLE IF NOT EXISTS `project_definitions` (
   `project_id` VARCHAR(64) NOT NULL,
   `definition_id` VARCHAR(64) NOT NULL,
   PRIMARY KEY (`project_id`, `definition_id`),
@@ -69,14 +55,14 @@ CREATE TABLE `project_definitions` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. Templates Table
-CREATE TABLE `templates` (
+CREATE TABLE IF NOT EXISTS `templates` (
   `id` VARCHAR(64) NOT NULL,
   `document` LONGTEXT NOT NULL,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 6. Assets Table (Uploaded images and 3D GLB models)
-CREATE TABLE `assets` (
+CREATE TABLE IF NOT EXISTS `assets` (
   `id` VARCHAR(64) NOT NULL,
   `owner_id` VARCHAR(64) NOT NULL,
   `mime` VARCHAR(100) NOT NULL,
@@ -90,14 +76,14 @@ CREATE TABLE `assets` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 7. Settings Table
-CREATE TABLE `settings` (
+CREATE TABLE IF NOT EXISTS `settings` (
   `key` VARCHAR(64) NOT NULL,
   `value` TEXT NOT NULL,
   PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 8. Login Attempts (Brute force protection)
-CREATE TABLE `login_attempts` (
+CREATE TABLE IF NOT EXISTS `login_attempts` (
   `bucket` VARCHAR(128) NOT NULL,
   `attempts` INT NOT NULL,
   `window_start` BIGINT NOT NULL,
@@ -105,7 +91,7 @@ CREATE TABLE `login_attempts` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 9. Audit Log
-CREATE TABLE `audit` (
+CREATE TABLE IF NOT EXISTS `audit` (
   `id` BIGINT NOT NULL AUTO_INCREMENT,
   `actor_id` VARCHAR(64) DEFAULT NULL,
   `action` VARCHAR(100) NOT NULL,
@@ -116,8 +102,6 @@ CREATE TABLE `audit` (
   CONSTRAINT `fk_audit_actor` FOREIGN KEY (`actor_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-SET FOREIGN_KEY_CHECKS = 1;
 
 -- Initial System Settings
-INSERT INTO `settings` (`key`, `value`) VALUES ('brand', 'RouteTech')
-ON DUPLICATE KEY UPDATE `value`=VALUES(`value`);
+INSERT IGNORE INTO `settings` (`key`, `value`) VALUES ('brand', 'RouteTech');

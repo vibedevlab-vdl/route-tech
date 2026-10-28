@@ -57,3 +57,25 @@ html.reduce-motion *,html.reduce-motion *::before,html.reduce-motion *::after{an
 .footer-contact-link:hover{text-decoration:underline;opacity:.9}
 .footer-contact-link svg{width:14px;height:14px}
 
+/* Google Authentication Styles */
+.google-sign-in-btn{display:flex;align-items:center;justify-content:center;gap:11px;background:#ffffff;color:#1e293b;border:1px solid #d1d5db;border-radius:9px;font-weight:600;font-size:13px;padding:10px 16px;min-height:44px;transition:background .15s,box-shadow .15s,transform .12s;cursor:pointer;width:100%;box-shadow:0 1px 3px rgba(0,0,0,.15);margin-bottom:12px}
+.google-sign-in-btn:hover{background:#f8fafc;box-shadow:0 3px 10px rgba(0,0,0,.22);border-color:#cbd5e1}
+.google-sign-in-btn:active{background:#f1f5f9;transform:scale(.99)}
+.google-sign-in-btn span{color:#1e293b;font-weight:600;letter-spacing:-.1px}
+.google-icon{width:18px;height:18px;flex-shrink:0}
+.auth-divider{display:flex;align-items:center;margin:14px 0;text-align:center;color:var(--text-muted);font-size:10px;text-transform:uppercase;letter-spacing:.7px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;border-bottom:1px solid #23354f}
+.auth-divider span{padding:0 10px;color:#788ea9}
+.google-badge-status{display:inline-flex;align-items:center;gap:6px;background:#052e24;border:1px solid #059669;color:#6ee7b7;border-radius:6px;padding:5px 10px;font-size:11px;margin:8px 0}
+.google-badge-status svg{width:14px;height:14px;color:#34d399}
+.google-prompt-card{background:#0d182b;border:1px solid #1f3552;border-radius:10px;padding:16px;margin:12px 0}
+.google-prompt-card h4{margin:0 0 6px;font-size:13px;color:#f8fafc}
+.google-prompt-card p{font-size:11px;color:#94a3b8;line-height:1.5;margin:0 0 12px}
+.google-quick-accounts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.google-account-pill{display:flex;align-items:center;gap:10px;background:#132238;border:1px solid #253956;border-radius:8px;padding:8px 12px;text-align:left;color:#f1f5f9;cursor:pointer;transition:border-color .15s,background .15s}
+.google-account-pill:hover{background:#1c3150;border-color:#38bdf8}
+.google-account-pill .avatar{width:28px;height:28px;font-size:11px;background:#2563eb}
+.google-account-info{flex:1;min-width:0}
+.google-account-info strong{display:block;font-size:12px}
+.google-account-info small{color:#94a3b8;font-size:10px}
+

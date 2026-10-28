@@ -12,10 +12,13 @@ try {
     if(in_array($method,['POST','PUT','PATCH','DELETE'],true))rt_check_csrf();
     if($route==='bootstrap'&&$method==='GET') {
         $user=rt_current_user();$catalog=rt_catalog($user);
-        rt_json(['user'=>$user,'csrf'=>rt_csrf(),'catalog'=>$catalog,'categories'=>rt_categories($catalog),'templates'=>rt_templates(),'settings'=>['brand'=>rt_db()->query("SELECT value FROM settings WHERE `key`='brand'")->fetchColumn()],'adminAvailable'=>(int)rt_db()->query('SELECT COUNT(*) FROM users')->fetchColumn()===0]);
+        $gid=rt_db()->query("SELECT value FROM settings WHERE `key`='google_client_id'")->fetchColumn();
+        $googleClientId = ($gid !== false && is_string($gid)) ? $gid : (getenv('GOOGLE_CLIENT_ID') ?: '');
+        rt_json(['user'=>$user,'csrf'=>rt_csrf(),'catalog'=>$catalog,'categories'=>rt_categories($catalog),'templates'=>rt_templates(),'settings'=>['brand'=>rt_db()->query("SELECT value FROM settings WHERE `key`='brand'")->fetchColumn(),'googleClientId'=>$googleClientId],'adminAvailable'=>(int)rt_db()->query('SELECT COUNT(*) FROM users')->fetchColumn()===0]);
     }
     if($route==='auth/register'&&$method==='POST')rt_json(rt_register(rt_body()),201);
     if($route==='auth/login'&&$method==='POST')rt_json(rt_login(rt_body()));
+    if($route==='auth/google'&&$method==='POST')rt_json(rt_google_login(rt_body()));
     if($route==='auth/logout'&&$method==='POST')rt_json(rt_logout());
     if($route==='auth/profile'&&$method==='POST')rt_json(rt_profile(rt_body()));
     if($route==='projects'&&$method==='GET')rt_json(['projects'=>rt_projects()]);
@@ -45,4 +48,4 @@ try {
     }
     rt_fail(404,'API route or method not found.');
 }catch(RtHttpError $e){$data=['error'=>$e->getMessage()];if($e->details!==null)$data['details']=$e->details;rt_json($data,$e->status);
-}catch(Throwable $e){error_log('RouteTech: '.$e);rt_json(['error'=>'The server could not complete this request. Check the server log and data-directory permissions.'],500);}
+}catch(Throwable $e){error_log('RouteTech: '.$e);if($e->getCode()===503)rt_json(['error'=>'MySQL is unavailable. Start MySQL in XAMPP and check the database configuration. Your saved data has not been replaced.'],503);rt_json(['error'=>'The server could not complete this request. Check the server log and data-directory permissions.'],500);}

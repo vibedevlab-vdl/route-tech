@@ -6,11 +6,21 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 $root = dirname(__DIR__);
 $dir = sys_get_temp_dir() . '/routetech-test-' . bin2hex(random_bytes(6));
 mkdir($dir, 0700, true);
+$serverEnv=array_merge(getenv(),['ROUTETECH_DATA_DIR'=>$dir,'ROUTETECH_DB_DRIVER'=>'sqlite']);
+$mysqlAdmin=null;$mysqlName=null;
+if(getenv('ROUTETECH_TEST_MYSQL')==='1') {
+    $config=require $root.'/app/config.php';$my=$config['mysql'];
+    $dsn=!empty($my['socket'])?"mysql:unix_socket={$my['socket']};charset=utf8mb4":"mysql:host={$my['host']};port={$my['port']};charset=utf8mb4";
+    $mysqlAdmin=new PDO($dsn,$my['username'],$my['password'],[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+    $mysqlName='rt_http_test_'.bin2hex(random_bytes(6));
+    $mysqlAdmin->exec("CREATE DATABASE `$mysqlName` CHARACTER SET utf8mb4");
+    $serverEnv['ROUTETECH_DB_DRIVER']='mysql';$serverEnv['ROUTETECH_DB_NAME']=$mysqlName;
+}
 $socket = stream_socket_server('tcp://127.0.0.1:0', $errno, $errstr);
 $port = (int) substr(strrchr(stream_socket_get_name($socket, false), ':'), 1);
 fclose($socket);
 $base = "http://127.0.0.1:$port/api/index.php?route=";
-$process = proc_open([PHP_BINARY, '-n', '-d', 'upload_max_filesize=20M', '-d', 'post_max_size=22M', '-S', "127.0.0.1:$port", '-t', $root], [['pipe','r'], ['file', "$dir/server.log", 'a'], ['file', "$dir/server.log", 'a']], $pipes, $root, array_merge(getenv(), ['ROUTETECH_DATA_DIR'=>$dir]));
+$process = proc_open([PHP_BINARY, '-n', '-d', 'upload_max_filesize=20M', '-d', 'post_max_size=22M', '-S', "127.0.0.1:$port", '-t', $root], [['pipe','r'], ['file', "$dir/server.log", 'a'], ['file', "$dir/server.log", 'a']], $pipes, $root, $serverEnv);
 $checks = 0;
 function check(bool $ok, string $message): void { global $checks; if (!$ok) throw new RuntimeException($message); $checks++; echo "PASS $message\n"; }
 function req(string $who, string $method, string $route, mixed $data=null, ?string $csrf=null): array {
@@ -91,9 +101,15 @@ try {
     check($package['format']==='routetech' && $package['version']===1 && count($package['definitions'])===1,'JSON export includes used definitions');
     $package['definitions'][0]['id']=$global['id']; $package['project']['graph']['devices'][0]['definitionId']=$global['id'];
     $package['definitions'][0]['name']='Imported isolated source';
+    $package['project']['graph']['budget']=['currency'=>'IDR','unitPrices'=>['device:'.$global['id']=>1250000],'labor'=>0,'taxRate'=>0];
+    $package['project']['graph']['packing']=['device:'.$global['id']=>['packed'=>true,'case'=>'Case A','weight'=>1.5,'notes'=>'Handle with care']];
+    $package['project']['graph']['rack']=['capacity'=>4,'assignments'=>[['deviceId'=>'source-1','startU'=>1,'units'=>2]]];
     $import=expectStatus(req('b','POST','import',['project'=>$package],$tb),201,'import creates new project')['project'];
     $importId=$import['graph']['devices'][0]['definitionId'];
     check($importId!==$global['id'] && $import['id']!==$bp['id'],'import remaps conflicting catalog and project IDs');
+    check(($import['graph']['budget']['unitPrices']['device:'.$importId]??null)===1250000,'import preserves prices under the new definition ID');
+    check(($import['graph']['packing']['device:'.$importId]['case']??null)==='Case A','import preserves packing under the new definition ID');
+    check($import['graph']['rack']['assignments'][0]['deviceId']==='source-1','import preserves rack instance references');
     $catalog=expectStatus(req('b','GET','catalog'),200,'catalog after import')['catalog'];
     $globalAfter=array_values(array_filter($catalog,fn($d)=>$d['id']===$global['id']))[0];
     check($globalAfter['name']===$def['name'],'import cannot overwrite global catalog');
@@ -129,6 +145,17 @@ try {
     expectStatus(req('a','POST','admin/settings',['brand'=>'Studio Routes'],$ta),200,'brand setting is saved');
     check(expectStatus(req('public','GET','bootstrap'),200,'public reads brand')['settings']['brand']==='Studio Routes','brand setting propagates');
     expectStatus(req('b','POST','auth/profile',['name'=>'Bob Updated','preferences'=>['units'=>'m']],$tb),200,'profile is saved');
+    expectStatus(req('c','POST','auth/google',['email'=>'google.charlie@example.test','name'=>'Charlie']),403,'Google login requires CSRF');
+    $ctoken=expectStatus(req('c','GET','bootstrap'),200,'Charlie bootstrap')['csrf'];
+    expectStatus(req('c','POST','auth/google',['credential'=>''],$ctoken),422,'Empty Google login rejected');
+    expectStatus(req('c','POST','auth/google',['credential'=>'not-a-jwt'],$ctoken),401,'Invalid Google token rejected');
+    $jwtHeader=rtrim(strtr(base64_encode(json_encode(['alg'=>'RS256','typ'=>'JWT'])),'+/','-_'),'=');
+    $jwtPayload=rtrim(strtr(base64_encode(json_encode(['iss'=>'https://accounts.google.com','sub'=>'109283746501928374','email'=>'charlie.google@example.test','name'=>'Charlie Google','exp'=>time()+3600])),'+/','-_'),'=');
+    $testJwt="$jwtHeader.$jwtPayload.simulated-sig";
+    $gUser=expectStatus(req('c','POST','auth/google',['credential'=>$testJwt],$ctoken),200,'Google JWT login succeeds');
+    check($gUser['user']['email']==='charlie.google@example.test'&&$gUser['user']['role']==='user','Google user authenticated with proper role');
+    $gLink=expectStatus(req('c','POST','auth/google',['email'=>'bob@example.test','name'=>'Bob','google_id'=>'google_bob_id'],$gUser['csrf']),200,'Google login links existing email');
+    check($gLink['user']['id']===$b['user']['id'],'Google account links to existing user ID');
     expectStatus(req('b','POST','auth/logout',[],$tb),200,'logout clears authentication');
     expectStatus(req('b','GET','projects'),401,'logged-out session cannot read projects');
     $loginToken=expectStatus(req('b','GET','bootstrap'),200,'login bootstrap')['csrf'];
@@ -137,7 +164,7 @@ try {
     check($login['user']['name']==='Bob Updated','profile persists through login');
     check(expectStatus(req('b','GET','projects/'.$bp['id']),200,'load durable project')['project']['graph']===$customGraph,'graph persists unchanged through login');
     proc_terminate($process);proc_close($process);
-    $process=proc_open([PHP_BINARY,'-n','-S',"127.0.0.1:$port",'-t',$root],[['pipe','r'],['file',"$dir/server.log",'a'],['file',"$dir/server.log",'a']],$pipes,$root,array_merge(getenv(),['ROUTETECH_DATA_DIR'=>$dir]));
+    $process=proc_open([PHP_BINARY,'-n','-S',"127.0.0.1:$port",'-t',$root],[['pipe','r'],['file',"$dir/server.log",'a'],['file',"$dir/server.log",'a']],$pipes,$root,$serverEnv);
     for($i=0;$i<60;$i++){ $fp=@fsockopen('127.0.0.1',$port);if($fp){fclose($fp);break;}usleep(50000); }
     check(expectStatus(req('b','GET','projects/'.$bp['id']),200,'load after server restart')['project']['name']==='Custom project','database and session persist across process restart');
     expectStatus(req('a','DELETE',"projects/{$copy['id']}",null,$ta),200,'delete own project');
@@ -146,7 +173,7 @@ try {
     expectStatus(req('a','POST','projects',['name'=>'bad','graph'=>['schemaVersion'=>42]],$ta),422,'unsupported graph schema rejected');
     for($i=0;$i<8;$i++)expectStatus(req('public','POST','auth/login',['email'=>'missing@example.test','password'=>'bad-password'],$public['csrf']),401,'failed login attempt '.($i+1));
     expectStatus(req('public','POST','auth/login',['email'=>'missing@example.test','password'=>'bad-password'],$public['csrf']),429,'repeated incorrect logins are throttled');
-    echo "\n$checks integration checks passed.\n";
+    echo "\n$checks integration checks passed ({$serverEnv['ROUTETECH_DB_DRIVER']}).\n";
 } catch (Throwable $e) { fwrite(STDERR,"FAIL: {$e->getMessage()}\nServer log: ".file_get_contents("$dir/server.log")."\n"); $failed=true;
-} finally { if (is_resource($process)) {proc_terminate($process);proc_close($process);} cleanup($dir); }
+} finally { if (is_resource($process)) {proc_terminate($process);proc_close($process);} if($mysqlAdmin&&$mysqlName)$mysqlAdmin->exec("DROP DATABASE `$mysqlName`"); cleanup($dir); }
 exit(isset($failed)?1:0);
