@@ -80,6 +80,18 @@ function rt_import_project(array $body): array {
             if (!is_array($device) || !is_string($device['definitionId']??null) || !isset($mapping[$device['definitionId']])) rt_fail(422,'The import is missing a referenced definition.');
             $device['definitionId']=$mapping[$device['definitionId']];
         } unset($device);
+        // Commercial planning rows use catalog definition IDs. Carry their
+        // values to the new private definitions created by this import.
+        foreach (['budget','packing'] as $section) {
+            $entries=$section==='budget'?($graph['budget']['unitPrices']??null):($graph['packing']??null);
+            if(!is_array($entries)) continue;
+            $remapped=[];
+            foreach($entries as $key=>$value) {
+                if(is_string($key)&&str_starts_with($key,'device:')&&isset($mapping[substr($key,7)]))$key='device:'.$mapping[substr($key,7)];
+                $remapped[$key]=$value;
+            }
+            if($section==='budget')$graph['budget']['unitPrices']=$remapped;else $graph['packing']=$remapped;
+        }
         $graph=rt_graph($graph,$definitions);
         foreach($definitions as $definition) rt_store_definition($definition);
         $source['name']=$body['name']??($source['name']??'Imported project');

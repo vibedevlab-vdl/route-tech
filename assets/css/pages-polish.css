@@ -1,0 +1,1786 @@
+/* ==========================================================================
+   RouteTech — Pages Polish (SaaS AV Engineering Edition)
+   Scope: projects, library, bom, exports, settings, admin, help
+   Strict Isolation: Dashboard, hero, editor, and shell are untouched.
+   Target Palette:
+     --app-bg: #07101F
+     --sidebar-bg: #0E1728
+     --card-bg: #182840
+     --primary: #4F46F5
+     --accent-cyan: #22D3EE
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   0. SHARED PAGE FOUNDATIONS & CONTROLS (7 Scoped Pages)
+   -------------------------------------------------------------------------- */
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) {
+  --page-surface: #0e1a2c;
+  --page-surface-card: #122238;
+  --page-surface-hover: #172a44;
+  --page-border: #21354e;
+  --page-border-strong: #2f496c;
+  --page-border-focus: #38bdf8;
+  --page-text-bright: #f8fafc;
+  --page-text-body: #cbd5e1;
+  --page-text-muted: #869ab5;
+}
+
+/* Page Heading Structure & Vertical Rhythm */
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .page-heading {
+  padding: 26px 0 20px;
+  border-bottom: 1px solid rgba(34, 51, 78, 0.45);
+  margin-bottom: 22px;
+  gap: 20px;
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .page-heading h1 {
+  font-size: 26px;
+  font-weight: 750;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
+  margin-bottom: 6px;
+  color: var(--page-text-bright);
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .page-heading p {
+  font-size: 13.5px;
+  color: var(--page-text-body);
+  line-height: 1.5;
+  margin: 0;
+  max-width: 640px;
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .page-heading .eyebrow {
+  font-size: 10px;
+  letter-spacing: 1.6px;
+  font-weight: 650;
+  color: #7dd3fc;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .page-heading .button-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Standardized Controls, Inputs, and Selects across Scoped Pages */
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .toolbar .search-input {
+  min-height: 42px;
+  height: 42px;
+  background: #0d1a2c;
+  border: 1px solid var(--page-border);
+  border-radius: 9px;
+  padding: 0 12px;
+  box-shadow: inset 0 1px 2px rgba(2, 8, 20, 0.4);
+  transition: border-color 0.16s, box-shadow 0.16s, background-color 0.16s;
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .toolbar .search-input:focus-within {
+  background: #112035;
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+  outline: none;
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .toolbar .search-input input {
+  font-size: 13px;
+  color: var(--page-text-bright);
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .toolbar select {
+  min-height: 42px;
+  height: 42px;
+  background: #0d1a2c;
+  border: 1px solid var(--page-border);
+  border-radius: 9px;
+  padding: 0 14px;
+  font-size: 13px;
+  color: var(--page-text-bright);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: border-color 0.16s, box-shadow 0.16s;
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .toolbar select:focus-visible {
+  border-color: var(--accent-cyan);
+  box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15);
+  outline: none;
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .toolbar > .muted {
+  margin-left: auto;
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--page-text-muted);
+  background: rgba(18, 34, 56, 0.5);
+  border: 1px solid var(--page-border);
+  padding: 5px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.2px;
+}
+
+/* Touch & Focus Standards */
+
+
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .panel {
+  background: var(--page-surface);
+  border: 1px solid var(--page-border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 14px rgba(2, 8, 20, 0.35);
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .empty-state {
+  padding: 56px 24px;
+  text-align: center;
+  border: 1px dashed var(--page-border-strong);
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 25%, rgba(22, 38, 62, 0.4), rgba(10, 18, 30, 0.8));
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .empty-state h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--page-text-bright);
+  margin-bottom: 8px;
+}
+
+:is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) .empty-state p {
+  font-size: 13.5px;
+  color: var(--page-text-body);
+  max-width: 440px;
+  margin: 0 auto 20px;
+}
+
+
+/* --------------------------------------------------------------------------
+   1. PROJECTS PAGE (`body[data-page="projects"]`)
+   -------------------------------------------------------------------------- */
+body[data-page="projects"] .project-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 18px;
+  margin-bottom: 34px;
+}
+
+body[data-page="projects"] .project-card {
+  background: linear-gradient(145deg, #122137 0%, #0d1929 100%);
+  border: 1px solid var(--page-border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(2, 8, 20, 0.35);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+body[data-page="projects"] .project-card:hover {
+  transform: translateY(-2px);
+  border-color: #3b5780;
+  box-shadow: 0 10px 28px rgba(2, 8, 20, 0.55);
+}
+
+body[data-page="projects"] .project-preview {
+  height: 126px;
+  background:
+    radial-gradient(ellipse at 80% 20%, rgba(36, 68, 104, 0.45), transparent 70%),
+    radial-gradient(rgba(66, 88, 121, 0.4) 1px, transparent 1px);
+  background-size: auto, 14px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid #1c2e46;
+  position: relative;
+}
+
+body[data-page="projects"] .project-preview svg {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+}
+
+body[data-page="projects"] .project-preview .project-mode {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(13, 25, 42, 0.92);
+  color: #7dd3fc;
+  border: 1px solid #294060;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.5px;
+  padding: 3px 8px;
+  backdrop-filter: blur(4px);
+}
+
+body[data-page="projects"] .project-content {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+body[data-page="projects"] .project-content h3 {
+  font-size: 15.5px;
+  font-weight: 650;
+  color: var(--page-text-bright);
+  margin-bottom: 6px;
+  line-height: 1.35;
+  transition: color 0.15s;
+}
+
+body[data-page="projects"] .project-content a:hover h3 {
+  color: #38bdf8;
+}
+
+body[data-page="projects"] .project-content p {
+  font-size: 12.5px;
+  color: var(--page-text-body);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+body[data-page="projects"] .project-meta {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid rgba(33, 53, 78, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--page-text-muted);
+  font-size: 11.5px;
+}
+
+body[data-page="projects"] .project-actions {
+  display: flex;
+  gap: 4px;
+}
+
+body[data-page="projects"] .project-actions .icon-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  color: #9cb0cb;
+  background: rgba(18, 34, 56, 0.6);
+  border: 1px solid #223753;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+body[data-page="projects"] .project-actions .icon-button:hover {
+  background: #1f3657;
+  color: #f8fafc;
+  border-color: #3d5e8a;
+}
+
+body[data-page="projects"] .project-actions .icon-button .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* New Project Card */
+body[data-page="projects"] .new-project-card {
+  border: 1px dashed #304769;
+  background: linear-gradient(145deg, rgba(16, 32, 54, 0.5), rgba(11, 22, 38, 0.7));
+  min-height: 240px;
+}
+
+body[data-page="projects"] .new-project-card:hover {
+  border-color: #6366f1;
+  background: linear-gradient(145deg, rgba(22, 42, 70, 0.65), rgba(15, 29, 49, 0.8));
+  box-shadow: 0 10px 28px rgba(79, 70, 245, 0.15);
+}
+
+body[data-page="projects"] .new-project-btn {
+  padding: 28px 20px;
+}
+
+body[data-page="projects"] .new-project-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(79, 70, 245, 0.18);
+  border: 1px solid rgba(129, 140, 248, 0.45);
+  color: #a5b4fc;
+  margin-bottom: 12px;
+}
+
+body[data-page="projects"] .new-project-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+body[data-page="projects"] .new-project-btn h3 {
+  font-size: 14.5px;
+  font-weight: 650;
+  color: var(--page-text-bright);
+  margin-bottom: 5px;
+}
+
+body[data-page="projects"] .new-project-btn p {
+  font-size: 12px;
+  color: var(--page-text-body);
+  max-width: 230px;
+  line-height: 1.5;
+  margin-bottom: 14px;
+}
+
+body[data-page="projects"] .new-project-action {
+  font-size: 11.5px;
+  color: #818cf8;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Template Grid */
+body[data-page="projects"] #templates {
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(33, 53, 78, 0.5);
+}
+
+body[data-page="projects"] .template-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 18px;
+}
+
+body[data-page="projects"] .template-card {
+  background: linear-gradient(145deg, #101e33 0%, #0d1829 100%);
+  border: 1px solid var(--page-border);
+  border-radius: 12px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+body[data-page="projects"] .template-card:hover {
+  transform: translateY(-2px);
+  border-color: #5562b8;
+}
+
+body[data-page="projects"] .template-card h3 {
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--page-text-bright);
+  margin-bottom: 8px;
+}
+
+body[data-page="projects"] .template-card p {
+  font-size: 12.5px;
+  color: var(--page-text-body);
+  line-height: 1.6;
+  margin-bottom: 18px;
+  flex: 1;
+}
+
+body[data-page="projects"] .template-card .button-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+body[data-page="projects"] .template-card .text-link {
+  font-size: 12px;
+  font-weight: 600;
+  color: #a5b4fc;
+  cursor: pointer;
+}
+
+body[data-page="projects"] .template-card .text-link:hover {
+  color: #ffffff;
+}
+
+
+/* --------------------------------------------------------------------------
+   2. EQUIPMENT LIBRARY (`body[data-page="library"]`)
+   -------------------------------------------------------------------------- */
+body[data-page="library"] .category-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+body[data-page="library"] .category-tab {
+  font-size: 12px;
+  font-weight: 550;
+  border: 1px solid #243852;
+  background: #0d182a;
+  color: var(--page-text-muted);
+  border-radius: 999px;
+  padding: 8px 16px;
+  min-height: 38px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+
+body[data-page="library"] .category-tab:hover {
+  background: #15253d;
+  border-color: #38537a;
+  color: var(--page-text-bright);
+}
+
+body[data-page="library"] .category-tab.active {
+  background: linear-gradient(135deg, #243c68, #1c2f50);
+  border-color: #4f74b3;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(36, 60, 104, 0.4);
+}
+
+body[data-page="library"] .tab-count {
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(0, 0, 0, 0.35);
+  color: #a5bfdb;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+body[data-page="library"] .library-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+body[data-page="library"] .equipment-card {
+  background: #0e1a2b;
+  border: 1px solid var(--page-border);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 3px 12px rgba(2, 8, 20, 0.3);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+body[data-page="library"] .equipment-card:hover {
+  transform: translateY(-2px);
+  border-color: #4b6894;
+  box-shadow: 0 8px 24px rgba(2, 8, 20, 0.5);
+}
+
+body[data-page="library"] .product-art {
+  height: 144px;
+  background-color: #132238;
+  border: 1px solid #233752;
+  border-radius: 9px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+body[data-page="library"] .product-brand {
+  font-size: 10.5px;
+  font-weight: 650;
+  color: var(--accent-cyan);
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+  line-height: 1.25;
+}
+
+body[data-page="library"] .product-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+body[data-page="library"] .product-info strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--page-text-bright);
+  margin-bottom: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body[data-page="library"] .product-info span {
+  font-size: 11.5px;
+  color: var(--page-text-body);
+  margin-top: auto;
+}
+
+body[data-page="library"] .product-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(34, 51, 78, 0.55);
+}
+
+body[data-page="library"] .badge {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 5px;
+  letter-spacing: 0.2px;
+}
+
+
+/* --------------------------------------------------------------------------
+   3. BILL OF MATERIALS (`body[data-page="bom"]`)
+   -------------------------------------------------------------------------- */
+body[data-page="bom"] .toolbar {
+  align-items: center;
+  gap: 12px;
+}
+
+body[data-page="bom"] .project-switcher {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+body[data-page="bom"] .project-switcher .icon {
+  width: 18px;
+  height: 18px;
+  color: #7dd3fc;
+}
+
+body[data-page="bom"] .project-switcher select {
+  font-size: 13px;
+  font-weight: 550;
+  max-width: 260px;
+  background: #0d1a2c;
+}
+
+/* Segmented Tab Bar */
+body[data-page="bom"] .segmented {
+  display: inline-flex;
+  background: #091424;
+  border: 1px solid #1f334d;
+  padding: 3px;
+  border-radius: 10px;
+  gap: 2px;
+  max-width: 100%;
+  overflow-x: auto;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+
+body[data-page="bom"] .segmented button {
+  border: 0;
+  background: transparent;
+  color: var(--page-text-muted);
+  font-size: 12.5px;
+  font-weight: 550;
+  border-radius: 7px;
+  padding: 8px 14px;
+  min-height: 36px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+body[data-page="bom"] .segmented button:hover {
+  color: var(--page-text-bright);
+}
+
+body[data-page="bom"] .segmented button.selected {
+  background: #1b2f4d;
+  color: #ffffff;
+  border: 1px solid #35537d;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+/* Stat Cards (Executive Telemetry) */
+body[data-page="bom"] .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin: 18px 0 24px;
+}
+
+body[data-page="bom"] .stat-card {
+  background: linear-gradient(145deg, #101f35 0%, #0c1727 100%);
+  border: 1px solid var(--page-border);
+  border-top: 3px solid #38bdf8;
+  border-radius: 11px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 14px rgba(2, 8, 20, 0.3);
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="bom"] .stat-card:nth-child(2) {
+  border-top-color: #a855f7;
+}
+
+body[data-page="bom"] .stat-card:nth-child(3) {
+  border-top-color: #34d399;
+}
+
+body[data-page="bom"] .stat-card:nth-child(4) {
+  border-top-color: #fbbf24;
+}
+
+body[data-page="bom"] .stat-card span {
+  font-size: 10.5px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--page-text-muted);
+  margin-bottom: 6px;
+}
+
+body[data-page="bom"] .stat-card strong {
+  font-size: clamp(21px, 2vw, 27px);
+  font-weight: 700;
+  color: var(--page-text-bright);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+body[data-page="bom"] .stat-card small {
+  font-size: 11.5px;
+  color: var(--page-text-body);
+  line-height: 1.4;
+  margin-top: auto;
+}
+
+/* Document Panel & Live Tables */
+body[data-page="bom"] .document-panel {
+  padding: 22px;
+  background: var(--page-surface);
+  border: 1px solid var(--page-border);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(2, 8, 20, 0.35);
+  margin-bottom: 20px;
+}
+
+body[data-page="bom"] .document-panel .section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 0 16px;
+  border-bottom: 1px solid rgba(34, 51, 78, 0.5);
+  margin-bottom: 16px;
+}
+
+body[data-page="bom"] .document-panel .section-heading h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--page-text-bright);
+  margin: 0;
+}
+
+body[data-page="bom"] .table-scroll {
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(33, 53, 78, 0.6);
+}
+
+body[data-page="bom"] table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+body[data-page="bom"] th {
+  background: #122035;
+  color: #9cb0cb;
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 13px 16px;
+  border-bottom: 1px solid #233752;
+  white-space: nowrap;
+}
+
+body[data-page="bom"] td {
+  padding: 13px 16px;
+  border-bottom: 1px solid #1a2c42;
+  color: var(--page-text-body);
+  vertical-align: middle;
+}
+
+body[data-page="bom"] tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+body[data-page="bom"] tbody tr:hover td {
+  background-color: #14243a;
+}
+
+body[data-page="bom"] td strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--page-text-bright);
+}
+
+body[data-page="bom"] .table-secondary {
+  font-size: 11.5px;
+  color: var(--page-text-muted);
+  display: block;
+  margin-top: 2px;
+}
+
+body[data-page="bom"] .table-empty {
+  text-align: center;
+  padding: 44px 20px;
+  color: var(--page-text-muted);
+  font-size: 13.5px;
+}
+
+/* Planning: Budget & Packing Form Extensions */
+body[data-page="bom"] .planning-explanation {
+  font-size: 13.5px;
+  color: var(--page-text-body);
+  line-height: 1.6;
+  margin: 0 0 18px;
+  max-width: 800px;
+}
+
+body[data-page="bom"] .planning-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+  max-width: 720px;
+}
+
+body[data-page="bom"] .planning-fields .field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--page-text-muted);
+  margin-bottom: 6px;
+}
+
+body[data-page="bom"] .planning-fields .field input,
+body[data-page="bom"] .planning-fields .field select {
+  min-height: 42px;
+  height: 42px;
+  background: #0d1a2c;
+  border: 1px solid var(--page-border);
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--page-text-bright);
+}
+
+body[data-page="bom"] .planning-table input {
+  background: #0b1626;
+  border: 1px solid #233752;
+  border-radius: 6px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--page-text-bright);
+  min-height: 36px;
+  max-width: 200px;
+}
+
+body[data-page="bom"] .planning-table input:focus {
+  border-color: var(--accent-cyan);
+  outline: none;
+}
+
+body[data-page="bom"] .planning-table input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-width: 20px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+body[data-page="bom"] .planning-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid rgba(34, 51, 78, 0.6);
+  border-radius: 10px;
+  background: #0a1524;
+  margin: 20px 0 16px;
+}
+
+body[data-page="bom"] .planning-summary > span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--page-text-muted);
+  font-size: 12px;
+  min-width: 170px;
+}
+
+body[data-page="bom"] .planning-summary strong {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--page-text-bright);
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page="bom"] .planning-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0 0;
+  border-top: 1px solid rgba(34, 51, 78, 0.5);
+}
+
+body[data-page="bom"] .planning-actions .muted {
+  font-size: 12px;
+  color: var(--page-text-muted);
+}
+
+body[data-page="bom"] .info-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--page-text-muted);
+  margin-top: 16px;
+}
+
+body[data-page="bom"] .info-line .icon {
+  width: 16px;
+  height: 16px;
+  color: #7dd3fc;
+  flex-shrink: 0;
+}
+
+
+/* --------------------------------------------------------------------------
+   4. EXPORT & DOCUMENT (`body[data-page="exports"]`)
+   -------------------------------------------------------------------------- */
+body[data-page="exports"] .export-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+body[data-page="exports"] .export-card {
+  background: linear-gradient(145deg, #122137 0%, #0d1929 100%);
+  border: 1px solid var(--page-border);
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 14px rgba(2, 8, 20, 0.35);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+body[data-page="exports"] .export-card:hover {
+  transform: translateY(-2px);
+  border-color: #43618d;
+}
+
+/* Distinct Semantic Identity for Export Formats */
+body[data-page="exports"] .format-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  height: 44px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 750;
+  letter-spacing: 0.6px;
+  margin-bottom: 18px;
+  align-self: flex-start;
+  border: 1px solid transparent;
+}
+
+/* Document specific color badges */
+body[data-page="exports"] .export-card:has(button[data-export="pdf"]) .format-icon {
+  background: #361722;
+  color: #fca5a5;
+  border-color: #5e263a;
+}
+
+body[data-page="exports"] .export-card:has(button[data-export="svg"]) .format-icon,
+body[data-page="exports"] .export-card:has(button[data-export="png"]) .format-icon {
+  background: #11323f;
+  color: #67e8f9;
+  border-color: #1c556b;
+}
+
+body[data-page="exports"] .export-card:has(button[data-export="dxf"]) .format-icon {
+  background: #1c274a;
+  color: #93c5fd;
+  border-color: #31447e;
+}
+
+body[data-page="exports"] .export-card:has(button[data-export="csv"]) .format-icon,
+body[data-page="exports"] .export-card:has(button[data-export="xlsx"]) .format-icon {
+  background: #133328;
+  color: #6ee7b7;
+  border-color: #1e5841;
+}
+
+body[data-page="exports"] .export-card:has(button[data-export="json"]) .format-icon {
+  background: #332714;
+  color: #fde047;
+  border-color: #5c431b;
+}
+
+body[data-page="exports"] .export-card h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--page-text-bright);
+  margin-bottom: 8px;
+}
+
+body[data-page="exports"] .export-card p {
+  font-size: 13px;
+  color: var(--page-text-body);
+  line-height: 1.6;
+  margin-bottom: 20px;
+  flex: 1;
+}
+
+body[data-page="exports"] .export-card select {
+  min-height: 40px;
+  height: 40px;
+  background: #0c1828;
+  border: 1px solid var(--page-border);
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  color: var(--page-text-bright);
+  margin-bottom: 14px;
+}
+
+body[data-page="exports"] .export-card .button {
+  width: 100%;
+  justify-content: center;
+  min-height: 42px;
+}
+
+body[data-page="exports"] .export-notes {
+  margin-top: 24px;
+}
+
+body[data-page="exports"] .export-notes h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--page-text-bright);
+  margin-bottom: 10px;
+}
+
+body[data-page="exports"] .export-notes p {
+  font-size: 13.5px;
+  color: var(--page-text-body);
+  line-height: 1.65;
+  margin-bottom: 16px;
+}
+
+
+/* --------------------------------------------------------------------------
+   5. SETTINGS (`body[data-page="settings"]`)
+   -------------------------------------------------------------------------- */
+body[data-page="settings"] .settings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+body[data-page="settings"] .settings-col {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+body[data-page="settings"] .panel h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--page-text-bright);
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(34, 51, 78, 0.5);
+}
+
+body[data-page="settings"] .panel p {
+  font-size: 13px;
+  color: var(--page-text-body);
+  line-height: 1.6;
+}
+
+body[data-page="settings"] .field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+body[data-page="settings"] .field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--page-text-muted);
+}
+
+body[data-page="settings"] .field input {
+  min-height: 42px;
+  height: 42px;
+  background: #0d1a2c;
+  border: 1px solid var(--page-border);
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--page-text-bright);
+}
+
+body[data-page="settings"] .field input:disabled {
+  opacity: 0.7;
+  background: #091322;
+  cursor: not-allowed;
+  color: #798ea9;
+  border-color: #1a2a40;
+}
+
+body[data-page="settings"] .form-hint {
+  font-size: 12px !important;
+  color: var(--page-text-muted) !important;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+body[data-page="settings"] .preferences-row {
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(34, 51, 78, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--page-text-body);
+}
+
+body[data-page="settings"] .preferences-row strong {
+  font-size: 13px;
+  color: var(--page-text-bright);
+}
+
+body[data-page="settings"] .preferences-row input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+body[data-page="settings"] label.preferences-row {
+  cursor: pointer;
+  user-select: none;
+}
+
+body[data-page="settings"] .color-swatches {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+}
+
+body[data-page="settings"] .color-swatches span {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.15s;
+}
+
+body[data-page="settings"] .color-swatches span:hover {
+  transform: scale(1.08);
+}
+
+body[data-page="settings"] kbd {
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 550;
+  background: #0b1525;
+  border: 1px solid #2b3e58;
+  border-bottom: 2px solid #203148;
+  border-radius: 5px;
+  color: #c8d7ed;
+  padding: 3px 8px;
+  white-space: nowrap;
+}
+
+
+/* --------------------------------------------------------------------------
+   6. ADMIN & CATALOG (`body[data-page="admin"]`)
+   -------------------------------------------------------------------------- */
+body[data-page="admin"] .stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+body[data-page="admin"] .stat-card {
+  background: linear-gradient(145deg, #101f35 0%, #0c1727 100%);
+  border: 1px solid var(--page-border);
+  border-top: 3px solid #38bdf8;
+  border-radius: 11px;
+  padding: 18px 20px;
+  box-shadow: 0 4px 14px rgba(2, 8, 20, 0.3);
+}
+
+body[data-page="admin"] .stat-card:nth-child(2) {
+  border-top-color: #a855f7;
+}
+
+body[data-page="admin"] .stat-card:nth-child(3) {
+  border-top-color: #34d399;
+}
+
+body[data-page="admin"] .stat-card:nth-child(4) {
+  border-top-color: #fbbf24;
+}
+
+body[data-page="admin"] .stat-card span {
+  font-size: 11px;
+  font-weight: 650;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--page-text-muted);
+  display: block;
+  margin-bottom: 6px;
+}
+
+body[data-page="admin"] .stat-card strong {
+  font-size: 28px;
+  font-weight: 750;
+  color: var(--page-text-bright);
+}
+
+body[data-page="admin"] .admin-section {
+  margin-top: 24px;
+}
+
+body[data-page="admin"] .admin-section h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--page-text-bright);
+  margin-bottom: 14px;
+}
+
+body[data-page="admin"] #brand-form input {
+  min-height: 42px;
+  height: 42px;
+  background: #0d1a2c;
+  border: 1px solid var(--page-border);
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--page-text-bright);
+  max-width: 380px;
+  flex: 1;
+}
+
+body[data-page="admin"] #google-settings-form input {
+  min-height: 42px;
+  height: 42px;
+  background: #0d1a2c;
+  border: 1px solid var(--page-border);
+  border-radius: 8px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--page-text-bright);
+}
+
+body[data-page="admin"] .admin-catalog .search-input {
+  min-height: 42px;
+  height: 42px;
+  background: #0d1a2c;
+  border: 1px solid var(--page-border);
+  border-radius: 8px;
+  padding: 0 12px;
+  margin-bottom: 18px;
+  max-width: 440px;
+}
+
+body[data-page="admin"] .admin-catalog .search-input input {
+  font-size: 13px;
+}
+
+body[data-page="admin"] .admin-user {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(34, 51, 78, 0.55);
+}
+
+body[data-page="admin"] .admin-user strong {
+  font-size: 13.5px;
+  color: var(--page-text-bright);
+}
+
+body[data-page="admin"] .admin-user small {
+  font-size: 12px;
+  color: var(--page-text-muted);
+}
+
+body[data-page="admin"] .admin-user select {
+  min-height: 36px;
+  height: 36px;
+  background: #0d1a2c;
+  border: 1px solid var(--page-border);
+  border-radius: 7px;
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--page-text-bright);
+}
+
+body[data-page="admin"] .audit-row {
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(34, 51, 78, 0.45);
+  font-size: 12.5px;
+  color: var(--page-text-body);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+
+/* --------------------------------------------------------------------------
+   7. HELP CENTER (`body[data-page="help"]`)
+   -------------------------------------------------------------------------- */
+body[data-page="help"] .help-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+}
+
+body[data-page="help"] .help-grid .panel {
+  padding: 26px;
+  display: flex;
+  flex-direction: column;
+}
+
+body[data-page="help"] .feature-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+body[data-page="help"] .feature-icon .icon {
+  width: 22px;
+  height: 22px;
+}
+
+body[data-page="help"] .help-grid h2 {
+  font-size: 17.5px;
+  font-weight: 700;
+  color: var(--page-text-bright);
+  margin-bottom: 12px;
+}
+
+body[data-page="help"] .help-grid p {
+  font-size: 13.5px;
+  color: var(--page-text-body);
+  line-height: 1.65;
+  margin-bottom: 14px;
+}
+
+body[data-page="help"] .help-grid ol {
+  padding-left: 20px;
+  color: var(--page-text-body);
+  font-size: 13px;
+  line-height: 1.8;
+  margin-bottom: 0;
+}
+
+body[data-page="help"] .help-grid ol li {
+  margin-bottom: 8px;
+}
+
+body[data-page="help"] .help-grid ol li::marker {
+  color: #7dd3fc;
+  font-weight: 650;
+}
+
+body[data-page="help"] .help-limitations {
+  margin-top: 24px;
+  background: linear-gradient(145deg, #101c2e, #0c1626);
+  border-color: #2b3e58;
+}
+
+body[data-page="help"] .help-limitations h2 {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--page-text-bright);
+  margin-bottom: 10px;
+}
+
+body[data-page="help"] .help-limitations p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--page-text-body);
+}
+
+body[data-page="help"] .google-setup-guide {
+  margin-top: 26px;
+  border-color: #2d4160;
+}
+
+body[data-page="help"] .google-setup-guide h2 {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--page-text-bright);
+  margin-bottom: 8px;
+}
+
+body[data-page="help"] .google-setup-guide ol {
+  padding-left: 20px;
+  margin: 18px 0;
+}
+
+body[data-page="help"] .google-setup-guide li {
+  margin-bottom: 14px;
+  color: var(--page-text-body);
+  line-height: 1.75;
+  font-size: 13px;
+}
+
+body[data-page="help"] .google-setup-guide code {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  color: #7dd3fc;
+  background: #091322;
+  border: 1px solid #243852;
+  padding: 3px 8px;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+
+
+/* --------------------------------------------------------------------------
+   8. RESPONSIVE BREAKPOINTS (320px – 1024px)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  :is(
+    body[data-page="settings"],
+    body[data-page="help"],
+    body[data-page="admin"]
+  ) .settings-grid,
+  :is(
+    body[data-page="settings"],
+    body[data-page="help"],
+    body[data-page="admin"]
+  ) .help-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .page-heading .button-row {
+    width: 100%;
+  }
+
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .toolbar .search-input {
+    width: 100%;
+    max-width: none;
+  }
+
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .toolbar > .muted {
+    margin-left: 0;
+    align-self: flex-start;
+  }
+
+  body[data-page="bom"] .project-switcher {
+    width: 100%;
+  }
+
+  body[data-page="bom"] .project-switcher select {
+    max-width: none;
+    flex: 1;
+  }
+
+  body[data-page="bom"] .planning-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Mobile Small Devices: 320px - 480px without horizontal overflow */
+@media (max-width: 480px) {
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .page-heading h1 {
+    font-size: 22px;
+  }
+
+  body[data-page="projects"] .project-grid,
+  body[data-page="projects"] .template-grid,
+  body[data-page="library"] .library-grid,
+  body[data-page="exports"] .export-grid,
+  body[data-page="bom"] .stats-grid,
+  body[data-page="admin"] .stats-grid {
+    grid-template-columns: 1fr;
+  }
+
+  body[data-page="library"] .category-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body[data-page="library"] .category-tab {
+    flex-shrink: 0;
+  }
+
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .panel {
+    padding: 16px;
+  }
+}
+
+
+/* --------------------------------------------------------------------------
+   9. ACCESSIBILITY & PREFERS-REDUCED-MOTION
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .project-card,
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .template-card,
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .equipment-card,
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .export-card,
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .button {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+html.reduce-motion :is(
+  body[data-page="projects"],
+  body[data-page="library"],
+  body[data-page="bom"],
+  body[data-page="exports"],
+  body[data-page="settings"],
+  body[data-page="admin"],
+  body[data-page="help"]
+) :is(.project-card, .template-card, .equipment-card, .export-card, .button) {
+  transition: none !important;
+  transform: none !important;
+}
+
+
+/* --------------------------------------------------------------------------
+   10. PRINT PRESERVATION SAFEGUARDS
+   Ensure page-specific styles do not clip or hide documents during printing
+   -------------------------------------------------------------------------- */
+@media print {
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .toolbar,
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .category-tabs,
+  :is(
+    body[data-page="projects"],
+    body[data-page="library"],
+    body[data-page="bom"],
+    body[data-page="exports"],
+    body[data-page="settings"],
+    body[data-page="admin"],
+    body[data-page="help"]
+  ) .page-heading .button-row {
+    display: none !important;
+  }
+
+  body[data-page="bom"] .document-panel,
+  body[data-page="bom"] .table-scroll,
+  body[data-page="bom"] table {
+    overflow: visible !important;
+    max-height: none !important;
+    border: none !important;
+    background: transparent !important;
+    color: #000000 !important;
+  }
+
+  body[data-page="bom"] th,
+  body[data-page="bom"] td {
+    color: #000000 !important;
+    background: transparent !important;
+    border-bottom: 1px solid #cccccc !important;
+  }
+}

@@ -1,0 +1,1205 @@
+/* RouteTech — Full-View Project Workspace Focus Stylesheet
+   Scoped screen-only stylesheet for body.workspace-focus on Routing Designer and 3D Workspace.
+   Preserves native print styles and isolates all rules to the full-view workspace state. */
+
+@media screen {
+  /* -------------------------------------------------------------------------
+     1. Root Viewport & Shell Reset (body.workspace-focus)
+     ------------------------------------------------------------------------- */
+  body.workspace-focus {
+    overflow: hidden !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    width: 100vw !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #07101f !important;
+  }
+
+  /* Expand shell body to 100dvh viewport; remove desktop sidebar indentation */
+  body.workspace-focus .app-body {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100dvh !important;
+    min-height: 100dvh !important;
+    max-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  /* Hide root topbar, footer, and sidebar scrim only in workspace focus mode */
+  body.workspace-focus .topbar,
+  body.workspace-focus .app-footer,
+  body.workspace-focus > .sidebar-scrim {
+    display: none !important;
+  }
+
+  /* Hide original sidebar ONLY when direct child of body (before JS moves it into drawer) */
+  body.workspace-focus > aside.sidebar,
+  body.workspace-focus > #sidebar {
+    display: none !important;
+  }
+
+  /* Main container takes full viewport height and width */
+  body.workspace-focus main#main.editor-main,
+  body.workspace-focus .editor-main {
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: 100dvh !important;
+    overflow: hidden !important;
+    position: relative !important;
+    display: block !important;
+  }
+
+  /* Hide any legacy unnested heading or legacy tab-bars that sit directly in main */
+  body.workspace-focus > .app-body > .editor-main > .editor-page-heading {
+    display: none !important;
+  }
+
+  /* Ensure persistent tab switcher outside drawer is hidden; drawer owns panel navigation */
+  body.workspace-focus #workspace-stage .workspace-panels {
+    display: none !important;
+  }
+
+  /* -------------------------------------------------------------------------
+     2. Workspace Stage & Canvas Viewport (#workspace-stage)
+     ------------------------------------------------------------------------- */
+  body.workspace-focus #workspace-stage.workspace-stage {
+    container: workspace / inline-size;
+    position: relative;
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin-left: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #07101f;
+    box-sizing: border-box;
+    transition: margin-left 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                width 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Canvas layout inside stage fills full height with zero borders or margins */
+  body.workspace-focus #workspace-stage .workspace-layout {
+    position: relative !important;
+    display: block !important;
+    flex: 1 1 100% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: #07101f !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.workspace-focus #workspace-stage #canvas-panel.editor-center {
+    position: relative !important;
+    display: block !important;
+    flex: 1 1 100% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body.workspace-focus #workspace-stage #editor-canvas.editor-canvas {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    overflow: hidden !important;
+  }
+
+  /* 2D SVG & 3D WebGL editors stretch to 100% stage height without radius or outer borders */
+  body.workspace-focus .rt-editor,
+  body.workspace-focus .rt-editor .rt-routing-canvas,
+  body.workspace-focus .rt-editor .rt-scene-canvas {
+    min-height: 0 !important;
+    height: 100% !important;
+    width: 100% !important;
+    border: none !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+
+  /* Studio statusbar overlays canvas bottom without shrinking canvas height */
+  body.workspace-focus #workspace-stage .editor-statusbar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    min-height: 32px;
+    padding: 6px 16px;
+    border-top: 1px solid rgba(26, 40, 60, 0.7);
+    background: rgba(11, 20, 36, 0.88);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #7d93b3;
+    font-size: 11px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+    box-sizing: border-box;
+  }
+
+  body.workspace-focus #workspace-stage .editor-statusbar > * {
+    pointer-events: auto;
+  }
+
+  /* -------------------------------------------------------------------------
+     3. Floating Focus Bar (header.workspace-focus-bar)
+     ------------------------------------------------------------------------- */
+  body.workspace-focus .workspace-focus-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    gap: 14px;
+    z-index: 30;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(7, 16, 31, 0.92) 0%, rgba(7, 16, 31, 0.55) 70%, transparent 100%);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    box-sizing: border-box;
+  }
+
+  /* Allow pointer interaction strictly on interactive children controls */
+  body.workspace-focus .workspace-focus-bar > * {
+    pointer-events: auto;
+  }
+
+  /* Primary Workspace Drawer Toggle Button */
+  body.workspace-focus button#workspace-toggle.workspace-toggle {
+    min-height: 42px;
+    min-width: 44px;
+    padding: 8px 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    border-radius: 10px;
+    border: 1px solid #283e5c;
+    background: linear-gradient(145deg, #132238, #0e1a2b);
+    color: #e2edfa;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1px;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(2, 8, 20, 0.35);
+    transition: background 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
+    touch-action: manipulation;
+  }
+
+  body.workspace-focus button#workspace-toggle.workspace-toggle .icon {
+    width: 17px;
+    height: 17px;
+    color: #38bdf8;
+    flex-shrink: 0;
+  }
+
+  body.workspace-focus button#workspace-toggle.workspace-toggle:hover {
+    background: linear-gradient(145deg, #192d4a, #132238);
+    border-color: #3b5a86;
+    color: #ffffff;
+    box-shadow: 0 4px 14px rgba(2, 8, 20, 0.5);
+  }
+
+  body.workspace-focus button#workspace-toggle.workspace-toggle[aria-expanded="true"] {
+    background: linear-gradient(145deg, #233a60, #172a46);
+    border-color: #4c72a8;
+    color: #ffffff;
+  }
+
+  /* Workspace Session Info (Mode & Active Project Name) */
+  body.workspace-focus .workspace-session {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    padding: 6px 14px;
+    background: rgba(14, 27, 46, 0.85);
+    border: 1px solid rgba(43, 61, 87, 0.65);
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  body.workspace-focus h1.workspace-mode-label {
+    font-size: 11px;
+    font-weight: 750;
+    color: #22d3ee;
+    margin: 0;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    white-space: nowrap;
+    line-height: 1;
+  }
+
+  body.workspace-focus strong#workspace-project-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f1f5f9;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 320px;
+    line-height: 1.3;
+  }
+
+  /* Autosave Status Pill */
+  body.workspace-focus span#save-status.save-status {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #94a9c6;
+    background: rgba(14, 27, 46, 0.85);
+    border: 1px solid rgba(43, 61, 87, 0.65);
+    border-radius: 8px;
+    white-space: nowrap;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  }
+
+  body.workspace-focus span#save-status.save-status.saved {
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.45);
+  }
+
+  body.workspace-focus span#save-status.save-status.failed {
+    color: #fb7185;
+    border-color: rgba(251, 113, 133, 0.45);
+  }
+
+  /* -------------------------------------------------------------------------
+     4. Canvas Control Overlays & Small-Viewport Adaptations
+     ------------------------------------------------------------------------- */
+  /* Corner indicators sit cleanly below the 72px floating bar */
+  body.workspace-focus .rt-editor .rt-editor-corner {
+    top: 82px !important;
+    left: 18px !important;
+    z-index: 15;
+    pointer-events: none;
+  }
+
+  /* 3D view controls sit below the floating bar on the top-right */
+  body.workspace-focus .rt-editor .rt-scene-controls {
+    top: 80px !important;
+    right: 18px !important;
+    left: auto !important;
+    z-index: 25;
+  }
+
+  /* Canvas bottom overlays (legend, zoom controls, 3D footer, NOC HUD) */
+  body.workspace-focus .rt-editor .rt-editor-legend {
+    bottom: 46px;
+    left: 16px;
+    z-index: 20;
+  }
+
+  body.workspace-focus .rt-editor .rt-canvas-controls {
+    bottom: 44px;
+    right: 16px;
+    z-index: 20;
+  }
+
+  body.workspace-focus .rt-editor .rt-scene-footer {
+    bottom: 44px;
+    left: 16px;
+    z-index: 20;
+  }
+
+  body.workspace-focus .rt-editor .rt-noc-hud {
+    bottom: 44px;
+    right: 16px;
+    z-index: 20;
+  }
+
+  body.workspace-focus .rt-editor .rt-scene-axis {
+    bottom: 88px;
+    right: 20px;
+    z-index: 15;
+  }
+
+  /* -------------------------------------------------------------------------
+     5. Universal Workspace Drawer (aside#workspace-drawer.workspace-drawer)
+     ------------------------------------------------------------------------- */
+  body.workspace-focus aside#workspace-drawer.workspace-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    width: 400px;
+    background: #0b1424;
+    border-right: 1px solid #1f324d;
+    display: flex;
+    flex-direction: column;
+    z-index: 50;
+    box-shadow: 6px 0 26px rgba(2, 8, 20, 0.55);
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  /* Closed states: respect native [hidden] attribute and drawer-open body class */
+  body.workspace-focus aside#workspace-drawer.workspace-drawer[hidden],
+  body.workspace-focus:not(.workspace-drawer-open) aside#workspace-drawer.workspace-drawer {
+    display: none !important;
+  }
+
+  body.workspace-focus.workspace-drawer-open aside#workspace-drawer.workspace-drawer {
+    display: flex !important;
+  }
+
+  /* Drawer Header */
+  body.workspace-focus .workspace-drawer-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 18px;
+    min-height: 56px;
+    border-bottom: 1px solid #1a2c45;
+    background: #0e1a2c;
+    flex-shrink: 0;
+  }
+
+  body.workspace-focus .workspace-drawer-heading h2 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #e2edfa;
+    margin: 0;
+    letter-spacing: -0.2px;
+  }
+
+  body.workspace-focus button#workspace-drawer-close {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    border: 1px solid #283e5e;
+    background: #14233a;
+    color: #c4d4eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+    touch-action: manipulation;
+  }
+
+  body.workspace-focus button#workspace-drawer-close:hover {
+    background: #1e3352;
+    border-color: #3b5882;
+    color: #ffffff;
+  }
+
+  /* Drawer Panel Navigation Switcher Tabs (nav#workspace-panels.workspace-panels) */
+  body.workspace-focus .workspace-drawer nav#workspace-panels.workspace-panels {
+    margin: 0;
+    border-radius: 0;
+    display: flex !important;
+    align-items: center;
+    padding: 8px 10px;
+    gap: 4px;
+    border-bottom: 1px solid #1a2c45;
+    background: #091322;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #273b57 transparent;
+    flex-shrink: 0;
+  }
+
+  body.workspace-focus .workspace-drawer nav#workspace-panels.workspace-panels button {
+    flex: 1 0 auto;
+    min-height: 40px;
+    padding: 8px 6px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #9ab0cb;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+    touch-action: manipulation;
+  }
+
+  body.workspace-focus .workspace-drawer nav#workspace-panels.workspace-panels button .icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  body.workspace-focus .workspace-drawer nav#workspace-panels.workspace-panels button:hover {
+    background: #142338;
+    color: #e2edfa;
+  }
+
+  body.workspace-focus .workspace-drawer nav#workspace-panels.workspace-panels button[aria-pressed="true"],
+  body.workspace-focus .workspace-drawer nav#workspace-panels.workspace-panels button.active {
+    background: linear-gradient(135deg, #1f3354, #16263f);
+    border-color: #3b5a86;
+    color: #38bdf8;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Drawer Body Scroll Container */
+  body.workspace-focus .workspace-drawer-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: hidden;
+    overflow-x: hidden;
+    background: #0b1424;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scrollbar-color: #2b3d57 #0b1424;
+  }
+
+  /* Drawer panels are mutually exclusive via standard [hidden] */
+  body.workspace-focus #workspace-drawer .workspace-drawer-body > [hidden] {
+    display: none !important;
+  }
+
+  body.workspace-focus .workspace-drawer-body > section,
+  body.workspace-focus .workspace-drawer-body > aside {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* -------------------------------------------------------------------------
+     6. Drawer Panels: Project, Equipment, Inspector, Connections, Navigation
+     ------------------------------------------------------------------------- */
+
+  /* --- Panel 1: section#project-panel --- */
+  body.workspace-focus section#project-panel {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 16px;
+    gap: 14px;
+    overflow-y: auto;
+  }
+
+  body.workspace-focus section#project-panel .editor-heading-actions {
+    display: flex;
+    width: 100%;
+    margin-bottom: 2px;
+  }
+
+  body.workspace-focus section#project-panel .editor-heading-actions button[data-action="new-project"] {
+    width: 100%;
+    min-height: 42px;
+    justify-content: center;
+    font-size: 13px;
+  }
+
+  /* Wrap workspace toolbar inside project panel into neat stacked rows */
+  body.workspace-focus section#project-panel .workspace-toolbar {
+    display: flex !important;
+    flex-direction: column !important;
+    flex-wrap: nowrap !important;
+    flex: 0 0 auto;
+    gap: 12px !important;
+    background: #0e1a2c !important;
+    border: 1px solid #1f324d !important;
+    border-radius: 12px !important;
+    padding: 14px !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  /* Row 1: Project switcher fullwidth */
+  body.workspace-focus section#project-panel .workspace-toolbar .project-switcher {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+  }
+
+  body.workspace-focus section#project-panel .workspace-toolbar .project-switcher select {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 42px;
+    font-size: 13px;
+    background: #122137;
+    border-color: #2b3d57;
+  }
+
+  /* Row 2: 2D/3D Mode switch fullwidth */
+  body.workspace-focus section#project-panel .workspace-toolbar .mode-switch {
+    width: 100% !important;
+    flex: 0 0 auto !important;
+    display: flex !important;
+    margin: 0 !important;
+  }
+
+  body.workspace-focus section#project-panel .workspace-toolbar .mode-switch a {
+    flex: 1 1 50%;
+    text-align: center;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Row 3: History tools, Save, Export */
+  body.workspace-focus section#project-panel .workspace-toolbar .workspace-tools {
+    flex: 0 0 auto;
+    width: 100% !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    gap: 8px !important;
+  }
+
+  body.workspace-focus section#project-panel .history-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  body.workspace-focus section#project-panel .history-tools .icon-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  body.workspace-focus section#project-panel button#save-project {
+    flex: 1 1 auto;
+    min-height: 40px;
+    justify-content: center;
+  }
+
+  body.workspace-focus section#project-panel button#workspace-export {
+    width: 40px;
+    height: 40px;
+  }
+
+  /* Row 4: Tools dropdown fullwidth with normal-flow popover in drawer */
+  body.workspace-focus section#project-panel details.tools-menu {
+    width: 100% !important;
+    flex-basis: 100% !important;
+    position: static !important;
+    margin-top: 4px;
+  }
+
+  body.workspace-focus section#project-panel details.tools-menu summary {
+    width: 100% !important;
+    min-height: 42px;
+    justify-content: space-between;
+    box-sizing: border-box;
+  }
+
+  body.workspace-focus section#project-panel details.tools-menu .tools-popover {
+    position: static !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    margin-top: 8px;
+    background: #122137;
+    border: 1px solid #273e5f;
+    border-radius: 10px;
+    box-shadow: none !important;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  body.workspace-focus section#project-panel details.tools-menu .tools-popover button {
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    min-height: 44px;
+    border-radius: 8px;
+  }
+
+  /* --- Panel 2: aside#equipment-panel.asset-panel --- */
+  body.workspace-focus aside#equipment-panel.asset-panel {
+    border: none !important;
+    background: transparent !important;
+    padding: 14px 16px !important;
+    max-height: none !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  body.workspace-focus aside#equipment-panel .panel-title {
+    min-height: 42px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  body.workspace-focus aside#equipment-panel .search-input {
+    width: 100%;
+    min-height: 42px;
+    margin-bottom: 8px;
+    padding: 0 10px;
+    background: #122137;
+    border-color: #2b3d57;
+  }
+
+  body.workspace-focus aside#equipment-panel > select#asset-category {
+    width: 100%;
+    min-height: 42px;
+    font-size: 13px;
+    margin: 0 0 10px;
+    background: #122137;
+    border-color: #2b3d57;
+  }
+
+  /* Single column vertical scroll for device cards */
+  body.workspace-focus aside#equipment-panel .asset-list {
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-columns: none !important;
+    gap: 6px;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    flex: 1 1 auto;
+    min-height: 0;
+    padding-bottom: 12px;
+  }
+
+  body.workspace-focus aside#equipment-panel .asset-item {
+    width: 100% !important;
+    min-width: 0 !important;
+    display: flex !important;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #0e1b2e;
+    border: 1px solid #1e314b;
+    min-height: 44px;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  body.workspace-focus aside#equipment-panel .asset-item:hover {
+    background: #172a44;
+    border-color: #314c72;
+  }
+
+  body.workspace-focus aside#equipment-panel .asset-label strong {
+    font-size: 13px;
+    color: #f1f5f9;
+  }
+
+  body.workspace-focus aside#equipment-panel .asset-label small {
+    font-size: 11px;
+    color: #94a9c6;
+  }
+
+  body.workspace-focus aside#equipment-panel .asset-footer {
+    margin-top: auto;
+    padding: 12px 0;
+    border-top: 1px solid #1a2c44;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: #38bdf8;
+    font-weight: 600;
+  }
+
+  /* --- Panel 3: aside#inspector-panel.inspector-panel --- */
+  body.workspace-focus aside#inspector-panel.inspector-panel {
+    border: none !important;
+    background: transparent !important;
+    padding: 14px 16px !important;
+    max-height: none !important;
+    height: 100% !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  body.workspace-focus aside#inspector-panel .panel-title {
+    min-height: 42px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid #1a2c44;
+    padding-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Clear and legible numeric displays in inspector */
+  body.workspace-focus aside#inspector-panel .stat-pill strong {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.3px;
+    color: #22d3ee;
+  }
+
+  body.workspace-focus aside#inspector-panel .stat-pill span {
+    font-size: 11px;
+    color: #94a9c6;
+  }
+
+  body.workspace-focus aside#inspector-panel .field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: #cbd5e1;
+  }
+
+  body.workspace-focus aside#inspector-panel .field :is(input, select, textarea) {
+    font-size: 13px;
+    min-height: 42px;
+    background: #0e1b2e;
+    border-color: #233752;
+  }
+
+  /* --- Panel 4: section#connections-panel.connections-panel --- */
+  body.workspace-focus section#connections-panel.connections-panel {
+    border: none !important;
+    background: transparent !important;
+    padding: 14px 16px !important;
+    height: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    box-sizing: border-box !important;
+  }
+
+  body.workspace-focus section#connections-panel .section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0;
+  }
+
+  body.workspace-focus section#connections-panel .section-heading h2 {
+    font-size: 15px;
+    margin: 0;
+  }
+
+  /* Horizontal scrolling strictly confined to matrix table container within drawer */
+  body.workspace-focus section#connections-panel .table-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: auto !important;
+    overflow-y: auto !important;
+    max-width: 100%;
+    border: 1px solid #1f324d;
+    border-radius: 8px;
+    background: #091322;
+    scrollbar-width: thin;
+    scrollbar-color: #273b57 #091322;
+  }
+
+  body.workspace-focus section#connections-panel table {
+    min-width: 520px;
+    width: 100%;
+  }
+
+  /* --- Panel 5: section#navigation-panel (hosts original aside#sidebar moved by JS) --- */
+  body.workspace-focus section#navigation-panel {
+    padding: 14px 16px !important;
+    height: 100% !important;
+    overflow-y: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-height: 0 !important;
+    box-sizing: border-box !important;
+  }
+
+  body.workspace-focus section#navigation-panel aside#sidebar.sidebar {
+    transform: none !important;
+    visibility: visible !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 100% !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 0 0 auto;
+    overflow: visible !important;
+    box-shadow: none !important;
+    z-index: auto !important;
+  }
+
+  /* Hide collapse toggle and close button inside the drawer */
+  body.workspace-focus section#navigation-panel #sidebar nav {
+    flex: 0 0 auto;
+    overflow: visible !important;
+  }
+
+  body.workspace-focus section#navigation-panel #collapse-sidebar,
+  body.workspace-focus section#navigation-panel .collapse-button,
+  body.workspace-focus section#navigation-panel #sidebar-close,
+  body.workspace-focus section#navigation-panel .sidebar-close {
+    display: none !important;
+  }
+
+  /* Force navigation text and headers to stay visible regardless of body.sidebar-collapsed */
+  body.workspace-focus section#navigation-panel .nav-item span,
+  body.workspace-focus section#navigation-panel .brand span,
+  body.workspace-focus section#navigation-panel .nav-section-label,
+  body.workspace-focus section#navigation-panel .sidebar-help span,
+  body.workspace-focus section#navigation-panel .account-text {
+    display: inline !important;
+  }
+
+  body.workspace-focus section#navigation-panel .sidebar-help {
+    justify-content: flex-start !important;
+  }
+
+  body.workspace-focus section#navigation-panel .brand {
+    padding: 4px 8px 18px;
+  }
+
+  body.workspace-focus section#navigation-panel .nav-item {
+    justify-content: flex-start !important;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 13px;
+    gap: 12px;
+    border-radius: 8px;
+  }
+
+  body.workspace-focus section#navigation-panel .sidebar-bottom {
+    margin-top: auto;
+    padding-top: 24px;
+  }
+
+  body.workspace-focus section#navigation-panel .sidebar-account {
+    padding: 10px 8px;
+    min-height: 54px;
+    justify-content: flex-start !important;
+  }
+
+  body.workspace-focus section#navigation-panel .account-text {
+    display: flex !important;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    text-align: left;
+  }
+
+  /* -------------------------------------------------------------------------
+     7. Responsive Breakpoints: Desktop (>800px) vs Mobile/Overlay (<=800px)
+     ------------------------------------------------------------------------- */
+  @media (min-width: 801px) {
+    body.workspace-focus aside#workspace-drawer.workspace-drawer {
+      width: 400px;
+      z-index: 40;
+    }
+
+    body.workspace-focus #workspace-stage {
+      margin-left: 0;
+      width: 100%;
+    }
+
+    /* Desktop drawer open: reserves 400px alongside canvas, canvas remains visible */
+    body.workspace-focus.workspace-drawer-open #workspace-stage {
+      margin-left: 400px;
+      width: calc(100% - 400px);
+    }
+
+    /* Backdrop button is completely hidden on desktop */
+    body.workspace-focus .workspace-drawer-backdrop {
+      display: none !important;
+    }
+  }
+
+  @media (max-width: 800px) {
+    /* Mobile/tablet drawer overlays stage */
+    body.workspace-focus aside#workspace-drawer.workspace-drawer {
+      width: min(400px, 100vw);
+      max-width: 100vw;
+      z-index: 60;
+    }
+
+    /* Stage remains full width behind the overlay backdrop */
+    body.workspace-focus #workspace-stage {
+      margin-left: 0 !important;
+      width: 100% !important;
+    }
+
+    /* Sibling backdrop overlay */
+    body.workspace-focus .workspace-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: rgba(3, 8, 18, 0.72);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: none;
+      padding: 0;
+      margin: 0;
+      z-index: 55;
+      cursor: pointer;
+    }
+
+    body.workspace-focus:not(.workspace-drawer-open) .workspace-drawer-backdrop,
+    body.workspace-focus .workspace-drawer-backdrop[hidden] {
+      display: none !important;
+    }
+  }
+
+  /* Narrow mobile layout (<= 600px) */
+  @container workspace (max-width: 600px) {
+    body.workspace-focus .workspace-focus-bar {
+      height: auto;
+      min-height: 52px;
+      padding: 8px 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    body.workspace-focus .workspace-session {
+      order: 3;
+      width: 100%;
+      justify-content: space-between;
+      padding: 4px 10px;
+      margin-top: 2px;
+    }
+
+    body.workspace-focus strong#workspace-project-name {
+      max-width: 200px;
+    }
+
+    body.workspace-focus .rt-editor .rt-editor-corner {
+      top: 98px !important;
+    }
+
+    body.workspace-focus .rt-editor .rt-scene-controls {
+      top: 98px !important;
+      right: 12px !important;
+      left: 12px !important;
+      width: fit-content;
+      max-width: calc(100% - 24px);
+      flex-wrap: wrap;
+    }
+  }
+
+  /* Ultra-compact phones (<= 380px) */
+  @media (max-width: 380px) {
+    body.workspace-focus aside#workspace-drawer.workspace-drawer {
+      width: 100vw;
+    }
+
+    body.workspace-focus .workspace-drawer nav#workspace-panels.workspace-panels button {
+      padding: 6px 4px;
+      font-size: 11px;
+      gap: 3px;
+    }
+
+    body.workspace-focus .workspace-drawer nav#workspace-panels.workspace-panels button .icon {
+      width: 13px;
+      height: 13px;
+    }
+  }
+
+  /* Short viewport height & landscape phones (<= 500px height, e.g. 844x390 landscape) */
+  @media (max-height: 500px) {
+    body.workspace-focus .workspace-drawer-heading {
+      min-height: 48px;
+      padding: 4px 14px;
+    }
+    body.workspace-focus .workspace-drawer-heading .eyebrow {
+      display: none;
+    }
+    body.workspace-focus .workspace-drawer nav#workspace-panels.workspace-panels {
+      padding-top: 4px;
+      padding-bottom: 4px;
+    }
+    body.workspace-focus aside#equipment-panel .panel-title {
+      min-height: 28px;
+      margin-bottom: 4px;
+    }
+    body.workspace-focus aside#equipment-panel .search-input,
+    body.workspace-focus aside#equipment-panel > select#asset-category {
+      min-height: 34px;
+      margin-bottom: 6px;
+    }
+    body.workspace-focus aside#equipment-panel .asset-footer {
+      padding: 6px 0;
+    }
+
+    body.workspace-focus .workspace-focus-bar {
+      height: 48px;
+      padding: 0 12px;
+    }
+
+    body.workspace-focus button#workspace-toggle.workspace-toggle {
+      min-height: 36px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    body.workspace-focus .workspace-session {
+      padding: 3px 8px;
+    }
+
+    body.workspace-focus span#save-status.save-status {
+      min-height: 30px;
+      padding: 3px 8px;
+      font-size: 11px;
+    }
+
+    body.workspace-focus .rt-editor .rt-editor-corner {
+      top: 56px !important;
+      left: 12px !important;
+    }
+
+    body.workspace-focus .rt-editor .rt-scene-controls {
+      top: 56px !important;
+      right: 12px !important;
+    }
+
+    body.workspace-focus .rt-editor .rt-editor-legend {
+      bottom: 38px;
+      left: 10px;
+      max-width: 55%;
+    }
+
+    body.workspace-focus .rt-editor .rt-canvas-controls {
+      bottom: 36px;
+      right: 10px;
+    }
+
+    body.workspace-focus .rt-editor .rt-scene-footer {
+      bottom: 36px;
+      left: 10px;
+    }
+
+    body.workspace-focus .rt-editor .rt-noc-hud {
+      bottom: 36px;
+      right: 10px;
+    }
+
+    body.workspace-focus #workspace-stage .editor-statusbar {
+      min-height: 26px;
+      padding: 4px 10px;
+      font-size: 10px;
+    }
+  }
+
+  /* -------------------------------------------------------------------------
+     8. Accessibility, Focus-Visible & Reduced Motion
+     ------------------------------------------------------------------------- */
+  @media (max-width: 800px) {
+    body.workspace-focus #workspace-drawer :is(input, select, textarea) {
+      font-size: 16px !important;
+    }
+  }
+
+  @container workspace (max-width: 650px) {
+    body.workspace-focus .rt-editor .rt-editor-legend {
+      bottom: 100px;
+      left: 12px;
+      right: 12px;
+      max-width: none;
+      gap: 4px;
+    }
+    body.workspace-focus #workspace-stage .editor-statusbar #editor-hint {
+      display: none;
+    }
+    body.workspace-focus .workspace-focus-bar {
+      height: auto;
+      min-height: 52px;
+    }
+    body.workspace-focus .rt-editor .rt-scene-controls {
+      top: 98px !important;
+    }
+  }
+
+  /* Hide redundant canvas labels; mode and graph counts already flank the stage. */
+  body.workspace-focus .rt-editor .rt-editor-corner {
+    display: none;
+  }
+
+  /* Bootstrap failures must stay actionable above the full-height stage. */
+  body.workspace-focus #main > .form-error {
+    position: absolute;
+    top: 110px;
+    left: 16px;
+    right: 16px;
+    z-index: 35;
+    margin: 0;
+    max-height: calc(100dvh - 140px);
+    overflow: auto;
+  }
+
+  body.workspace-focus :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring, #a5b4fc) !important;
+    outline-offset: 3px !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    body.workspace-focus #workspace-stage,
+    body.workspace-focus aside#workspace-drawer.workspace-drawer,
+    body.workspace-focus * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+
+  .reduce-motion body.workspace-focus #workspace-stage,
+  .reduce-motion body.workspace-focus aside#workspace-drawer.workspace-drawer,
+  .reduce-motion body.workspace-focus * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

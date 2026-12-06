@@ -14,8 +14,8 @@ $defaultDataDir = is_dir('/Applications/XAMPP/xamppfiles/var/route-tech')
         : sys_get_temp_dir() . '/route-tech-data');
 
 return [
-    // Default to 'mysql' for web requests; if ROUTETECH_DATA_DIR is set (e.g. test isolation), fallback to 'sqlite'
-    'driver' => getenv('ROUTETECH_DB_DRIVER') ?: (getenv('ROUTETECH_DATA_DIR') ? 'sqlite' : 'mysql'),
+    // Storage paths never choose a database. SQLite must be selected explicitly.
+    'driver' => getenv('ROUTETECH_DB_DRIVER') ?: 'mysql',
     'mysql' => [
         'host' => getenv('ROUTETECH_DB_HOST') ?: '127.0.0.1',
         'port' => (int)(getenv('ROUTETECH_DB_PORT') ?: 3306),

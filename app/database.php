@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/catalog_migrations.php';
+
 function rt_config(): array {
     static $config;
     if (isset($config)) return $config;
@@ -47,17 +49,12 @@ function rt_data_dir(): string {
 }
 
 function rt_init_mysql(PDO $db): void {
-    $required = ['users','catalog','projects','project_definitions','templates','assets','settings','login_attempts','audit'];
+    $required = ['google_identities','users','catalog','projects','project_definitions','templates','assets','settings','login_attempts','audit'];
     $existing = $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
     if (array_diff($required, $existing)) {
         $schema = file_get_contents(dirname(__DIR__) . '/database/schema.sql');
         if ($schema === false) throw new RuntimeException('Database schema is unavailable.');
         $db->exec($schema);
-    }
-    // Ensure google_id column exists on MySQL users table
-    $hasGoogleId = $db->query("SHOW COLUMNS FROM users LIKE 'google_id'")->fetch();
-    if (!$hasGoogleId) {
-        $db->exec("ALTER TABLE users ADD COLUMN google_id VARCHAR(128) DEFAULT NULL AFTER email, ADD KEY idx_users_google_id (google_id)");
     }
     // Seed each database once. Never overwrite edits or resurrect deleted seeds.
     $seeded = $db->query("SELECT value FROM settings WHERE `key`='catalog_seed_v1'")->fetchColumn();
@@ -119,10 +116,15 @@ function rt_db_sqlite(): PDO {
             $sqliteDb->exec('COMMIT');
         } catch (Throwable $e) { $sqliteDb->exec('ROLLBACK'); $sqliteDb = null; throw $e; }
     }
-    $cols = $sqliteDb->query("PRAGMA table_info(users)")->fetchAll(PDO::FETCH_COLUMN, 1);
-    if (!in_array('google_id', $cols, true)) {
-        $sqliteDb->exec("ALTER TABLE users ADD COLUMN google_id TEXT DEFAULT NULL; CREATE INDEX IF NOT EXISTS idx_users_google_id ON users(google_id);");
+    if ((int)$sqliteDb->query('PRAGMA user_version')->fetchColumn() < 2) {
+        $sqliteDb->exec('BEGIN IMMEDIATE');
+        try {
+            $sqliteDb->exec("CREATE TABLE IF NOT EXISTS google_identities (subject TEXT PRIMARY KEY COLLATE BINARY,user_id TEXT NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,created_at TEXT NOT NULL); PRAGMA user_version=2;");
+            $sqliteDb->exec('COMMIT');
+        } catch (Throwable $e) { $sqliteDb->exec('ROLLBACK'); throw $e; }
     }
+    try { rt_migrate_catalog_expansion($sqliteDb); }
+    catch (Throwable $e) { $sqliteDb = null; throw $e; }
     return $sqliteDb;
 }
 
@@ -149,6 +151,7 @@ function rt_db(): PDO {
     }
     if (!$connection) throw new RuntimeException('MySQL is unavailable. Start MySQL in XAMPP and check the configured database connection.', 503, $lastError ?? null);
     rt_init_mysql($connection);
+    rt_migrate_catalog_expansion($connection);
     return $db = $connection;
 }
 

@@ -152,25 +152,22 @@ function rt_admin_role(string $id,array $body): array {
 }
 function rt_admin_settings(array $body): array {
     rt_require_admin();
-    $db = rt_db();
-    $driver = $db->getAttribute(PDO::ATTR_DRIVER_NAME);
-    $settings = [];
-    if (isset($body['brand'])) {
-        $brand = rt_text($body['brand'], 'Brand name', 60, true);
-        $db->prepare("UPDATE settings SET value=? WHERE `key`='brand'")->execute([$brand]);
-        $settings['brand'] = $brand;
-    } else {
-        $settings['brand'] = $db->query("SELECT value FROM settings WHERE `key`='brand'")->fetchColumn();
+    $brand=array_key_exists('brand',$body)?rt_text($body['brand'],'Brand name',60,true):null;
+    $google=null;
+    if(array_key_exists('google_client_id',$body)){
+        $google=rt_text($body['google_client_id'],'Google Client ID',255);
+        if($google!==''&&!rt_google_valid_client_id($google))rt_fail(422,'Enter a Web application Client ID ending in .apps.googleusercontent.com, or leave it empty to disable Google sign-in.');
+        if(getenv('ROUTETECH_GOOGLE_CLIENT_ID')||getenv('GOOGLE_CLIENT_ID'))rt_fail(409,'Google Client ID is managed by the server environment. Update it there.');
     }
-    if (array_key_exists('google_client_id', $body)) {
-        $googleClientId = trim((string)$body['google_client_id']);
-        if ($driver === 'sqlite') {
-            $db->prepare("INSERT INTO settings (key,value) VALUES ('google_client_id',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value")->execute([$googleClientId]);
-        } else {
-            $db->prepare("INSERT INTO settings (`key`,value) VALUES ('google_client_id',?) ON DUPLICATE KEY UPDATE value=VALUES(value)")->execute([$googleClientId]);
+    rt_transaction(function(PDO $db)use($brand,$google):void {
+        if($brand!==null)$db->prepare("UPDATE settings SET value=? WHERE `key`='brand'")->execute([$brand]);
+        if($google!==null){
+            $sql=$db->getAttribute(PDO::ATTR_DRIVER_NAME)==='sqlite'
+                ? "INSERT INTO settings (`key`,value) VALUES ('google_client_id',?) ON CONFLICT(`key`) DO UPDATE SET value=excluded.value"
+                : "INSERT INTO settings (`key`,value) VALUES ('google_client_id',?) ON DUPLICATE KEY UPDATE value=VALUES(value)";
+            $db->prepare($sql)->execute([$google]);
         }
-        $settings['googleClientId'] = $googleClientId;
-    }
+    });
     rt_audit('admin.settings');
-    return ['settings' => $settings];
+    return ['settings'=>['brand'=>rt_db()->query("SELECT value FROM settings WHERE `key`='brand'")->fetchColumn(),'googleClientId'=>rt_google_client_id(),'googleEnabled'=>rt_google_ready()]];
 }

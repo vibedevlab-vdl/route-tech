@@ -142,12 +142,12 @@ class CableRoute extends THREE.Curve {
 }
 
 export function mountEditor(container, { graph: initial, catalog, onChange = () => {}, onSelect = () => {} }) {
-  let graph = clone(initial), selection = null, destroyed = false, contextLost = false, showLabels = true, showCables = true, snap = true, mode = 'translate', transformChanged = false, updating = false;
+  let graph = clone(initial), selection = null, destroyed = false, contextLost = false, showLabels = false, showCables = true, snap = true, mode = 'translate', transformChanged = false, updating = false;
   const definitions = new Map(catalog.map(item => [item.id, item]));
   container.innerHTML = `<div class="rt-editor rt-editor-3d" tabindex="0" aria-label="Interactive physical 3D workspace">
     <div class="rt-scene-labels"></div>
     <div class="rt-editor-corner"><span class="rt-live-dot"></span><span>PHYSICAL WORKSPACE</span></div>
-    <div class="rt-scene-controls" role="toolbar" aria-label="3D controls"><button type="button" data-action="translate" aria-pressed="true" title="Move selected device (G)">Move</button><button type="button" data-action="rotate" aria-pressed="false" title="Rotate selected device (R)">Rotate</button><span class="rt-control-divider"></span><button type="button" data-action="top" title="Top view">Top</button><button type="button" data-action="perspective" title="Perspective view">3D</button><button type="button" data-action="focus" title="Focus selected equipment">Focus</button><button type="button" data-action="fit" title="Fit room and equipment (F)">⛶</button><button type="button" data-action="snap" aria-pressed="true" title="Snap movement to 5 cm and rotation to 15°">Snap</button><button type="button" data-action="labels" aria-pressed="true">Labels</button><button type="button" data-action="cables" aria-pressed="true">Cables</button></div>
+    <div class="rt-scene-controls" role="toolbar" aria-label="3D controls"><button type="button" data-action="translate" aria-pressed="true" title="Move selected device (G)">Move</button><button type="button" data-action="rotate" aria-pressed="false" title="Rotate selected device (R)">Rotate</button><span class="rt-control-divider"></span><button type="button" data-action="top" title="Top view">Top</button><button type="button" data-action="perspective" title="Perspective view">3D</button><button type="button" data-action="focus" title="Focus selected equipment">Focus</button><button type="button" data-action="fit" title="Fit room and equipment (F)">⛶</button><button type="button" data-action="snap" aria-pressed="true" title="Snap movement to 5 cm and rotation to 15°">Snap</button><button type="button" data-action="labels" aria-pressed="false">Labels</button><button type="button" data-action="cables" aria-pressed="true">Cables</button></div>
     <div class="rt-scene-footer"><span class="rt-scene-badge rt-room-size"></span><span class="rt-scene-badge"><em>Generic models · Estimated port anchors</em></span><span class="rt-scene-badge rt-scene-measurement" hidden></span></div>
     <div class="rt-scene-axis"><b>Y</b><span>X</span></div>
     <div class="rt-editor-hint" role="status">Drag to orbit · Right-drag to pan · Scroll to zoom · Select equipment to move</div>
@@ -409,7 +409,7 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
     const orderedLabels = [...labels.values()].sort((a, b) => Number(b.classList.contains('is-selected')) - Number(a.classList.contains('is-selected')));
     for (const label of orderedLabels) {
       const type = label.dataset.labelType, id = label.dataset.labelId;
-      if (!showLabels || (type === 'cable' && !showCables)) { label.hidden = true; continue; }
+      if ((!showLabels && !label.classList.contains('is-selected')) || (type === 'cable' && !showCables)) { label.hidden = true; continue; }
       if (type === 'device') {
         const object = deviceObjects.get(id), device = graph.devices.find(item => item.id === id); if (!object || !device) { label.hidden = true; continue; }
         projection.copy(object.position); projection.y += dimensions(definition(device))[2] + .08;

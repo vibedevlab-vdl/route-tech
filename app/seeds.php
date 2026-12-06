@@ -1,81 +1,9 @@
 <?php
 declare(strict_types=1);
 
-function rt_equipment_commercial_meta(string $id): array {
-    static $meta = [
-        'generic-camera' => ['price' => 1865, 'weight' => 1.68, 'power' => 40, 'ru' => 0],
-        'generic-switcher' => ['price' => 295, 'weight' => 0.55, 'power' => 30, 'ru' => 0],
-        'generic-ptz-camera' => ['price' => 2699, 'weight' => 4.10, 'power' => 20, 'ru' => 0],
-        'generic-teleprompter' => ['price' => 1199, 'weight' => 7.20, 'power' => 25, 'ru' => 0],
-        'generic-matrix-switcher' => ['price' => 945, 'weight' => 2.40, 'power' => 35, 'ru' => 1],
-        'generic-field-monitor' => ['price' => 599, 'weight' => 0.57, 'power' => 19, 'ru' => 0],
-        'generic-multiviewer' => ['price' => 495, 'weight' => 0.85, 'power' => 15, 'ru' => 0],
-        'generic-capture' => ['price' => 129, 'weight' => 0.05, 'power' => 3, 'ru' => 0],
-        'generic-hardware-encoder' => ['price' => 899, 'weight' => 0.75, 'power' => 18, 'ru' => 0],
-        'generic-stream-deck' => ['price' => 149, 'weight' => 0.15, 'power' => 2, 'ru' => 0],
-        'generic-hub' => ['price' => 49, 'weight' => 0.22, 'power' => 60, 'ru' => 0],
-        'generic-dock' => ['price' => 399, 'weight' => 0.64, 'power' => 98, 'ru' => 0],
-        'generic-microphone' => ['price' => 399, 'weight' => 0.76, 'power' => 0, 'ru' => 0],
-        'generic-mixer' => ['price' => 699, 'weight' => 1.96, 'power' => 30, 'ru' => 0],
-        'generic-speaker' => ['price' => 399, 'weight' => 10.20, 'power' => 120, 'ru' => 0],
-        'generic-headphones' => ['price' => 149, 'weight' => 0.28, 'power' => 0, 'ru' => 0],
-        'generic-interface' => ['price' => 179, 'weight' => 0.57, 'power' => 5, 'ru' => 0],
-        'generic-di-box' => ['price' => 119, 'weight' => 0.54, 'power' => 0, 'ru' => 0],
-        'generic-wireless-mic' => ['price' => 649, 'weight' => 0.98, 'power' => 12, 'ru' => 0],
-        'generic-shotgun-mic' => ['price' => 999, 'weight' => 0.17, 'power' => 2, 'ru' => 0],
-        'generic-boundary-mic' => ['price' => 264, 'weight' => 0.38, 'power' => 2, 'ru' => 0],
-        'generic-audio-dsp' => ['price' => 2450, 'weight' => 3.80, 'power' => 45, 'ru' => 1],
-        'generic-subwoofer' => ['price' => 549, 'weight' => 12.50, 'power' => 150, 'ru' => 0],
-        'generic-headphone-amp' => ['price' => 39, 'weight' => 0.19, 'power' => 6, 'ru' => 0],
-        'generic-computer' => ['price' => 3999, 'weight' => 3.60, 'power' => 115, 'ru' => 0],
-        'generic-laptop' => ['price' => 3499, 'weight' => 2.16, 'power' => 96, 'ru' => 0],
-        'generic-monitor' => ['price' => 749, 'weight' => 4.48, 'power' => 45, 'ru' => 0],
-        'generic-projector' => ['price' => 8499, 'weight' => 16.30, 'power' => 650, 'ru' => 0],
-        'generic-interactive-touch' => ['price' => 3199, 'weight' => 59.20, 'power' => 280, 'ru' => 0],
-        'generic-tablet' => ['price' => 999, 'weight' => 0.44, 'power' => 20, 'ru' => 0],
-        'generic-router' => ['price' => 379, 'weight' => 3.99, 'power' => 33, 'ru' => 1],
-        'generic-network-switch' => ['price' => 1299, 'weight' => 2.74, 'power' => 65, 'ru' => 1],
-        'generic-switch-16-poe' => ['price' => 499, 'weight' => 2.80, 'power' => 45, 'ru' => 1],
-        'generic-access-point' => ['price' => 159, 'weight' => 0.46, 'power' => 13, 'ru' => 0],
-        'generic-ip-camera' => ['price' => 399, 'weight' => 0.84, 'power' => 10, 'ru' => 0],
-        'generic-poe-injector' => ['price' => 24, 'weight' => 0.15, 'power' => 30, 'ru' => 0],
-        'generic-patch-panel' => ['price' => 145, 'weight' => 0.88, 'power' => 0, 'ru' => 1],
-        'generic-dante-bridge' => ['price' => 169, 'weight' => 0.20, 'power' => 4, 'ru' => 0],
-        'generic-hdbaset-tx' => ['price' => 590, 'weight' => 0.35, 'power' => 12, 'ru' => 0],
-        'generic-hdbaset-rx' => ['price' => 590, 'weight' => 0.35, 'power' => 12, 'ru' => 0],
-        'generic-splitter' => ['price' => 39, 'weight' => 0.12, 'power' => 5, 'ru' => 0],
-        'generic-usb-ethernet' => ['price' => 29, 'weight' => 0.05, 'power' => 2, 'ru' => 0],
-        'generic-usbc-hdmi' => ['price' => 25, 'weight' => 0.04, 'power' => 1, 'ru' => 0],
-        'generic-hdmi-coupler' => ['price' => 12, 'weight' => 0.03, 'power' => 0, 'ru' => 0],
-        'generic-hdmi-sdi' => ['price' => 65, 'weight' => 0.15, 'power' => 4, 'ru' => 0],
-        'generic-sdi-hdmi' => ['price' => 65, 'weight' => 0.15, 'power' => 4, 'ru' => 0],
-        'generic-audio-adapter' => ['price' => 8, 'weight' => 0.02, 'power' => 0, 'ru' => 0],
-        'generic-power-supply' => ['price' => 35, 'weight' => 0.32, 'power' => 60, 'ru' => 0],
-        'generic-power-strip' => ['price' => 89, 'weight' => 1.45, 'power' => 0, 'ru' => 0],
-        'generic-ups' => ['price' => 830, 'weight' => 28.60, 'power' => 40, 'ru' => 2],
-        'generic-power-conditioner' => ['price' => 320, 'weight' => 5.40, 'power' => 15, 'ru' => 1],
-        'generic-light' => ['price' => 399, 'weight' => 2.80, 'power' => 200, 'ru' => 0],
-        'generic-rgb-tube-light' => ['price' => 389, 'weight' => 1.40, 'power' => 32, 'ru' => 0],
-        'generic-dmx-controller' => ['price' => 179, 'weight' => 2.50, 'power' => 10, 'ru' => 4],
-        'generic-tripod' => ['price' => 749, 'weight' => 6.20, 'power' => 0, 'ru' => 0],
-        'generic-mic-stand' => ['price' => 79, 'weight' => 3.20, 'power' => 0, 'ru' => 0],
-        'generic-boom-arm' => ['price' => 129, 'weight' => 1.50, 'power' => 0, 'ru' => 0],
-        'generic-table' => ['price' => 1099, 'weight' => 42.00, 'power' => 0, 'ru' => 0],
-        'generic-chair' => ['price' => 1495, 'weight' => 18.00, 'power' => 0, 'ru' => 0],
-        'generic-rack' => ['price' => 880, 'weight' => 34.00, 'power' => 0, 'ru' => 21],
-        'generic-cable-hdmi' => ['price' => 28, 'weight' => 0.35, 'power' => 0, 'ru' => 0],
-        'generic-cable-usb' => ['price' => 19, 'weight' => 0.08, 'power' => 0, 'ru' => 0],
-        'generic-cable-xlr' => ['price' => 55, 'weight' => 0.42, 'power' => 0, 'ru' => 0],
-        'generic-cable-ethernet' => ['price' => 16, 'weight' => 0.25, 'power' => 0, 'ru' => 0],
-        'generic-cable-trs' => ['price' => 42, 'weight' => 0.30, 'power' => 0, 'ru' => 0],
-        'generic-cable-sdi' => ['price' => 38, 'weight' => 0.38, 'power' => 0, 'ru' => 0],
-        'generic-cable-aux' => ['price' => 14, 'weight' => 0.08, 'power' => 0, 'ru' => 0],
-        'generic-cable-power' => ['price' => 15, 'weight' => 0.30, 'power' => 0, 'ru' => 0],
-    ];
-    return $meta[$id] ?? ['price' => 50, 'weight' => 0.5, 'power' => 10, 'ru' => 0];
-}
+require_once __DIR__ . '/catalog_expansion.php';
 
-/** Equipment library with researched real-world brands, commercial models, and market specifications. */
+/** Illustrative catalog. Branded examples and specifications require source verification. */
 function rt_seed_catalog(): array
 {
     $port = static fn(string $id, string $label, string $connector, string $direction, string $signal, ?string $role = null): array => [
@@ -93,7 +21,6 @@ function rt_seed_catalog(): array
     $rows = [];
     $add = static function(string $id, string $name, string $brand, string $model, string $kind, string $category, string $description, array $ports, array $size, array $specs = []) use (&$rows): void {
         $featured = in_array($kind, ['camera', 'switcher', 'capture', 'hub', 'microphone', 'mixer'], true);
-        $m = rt_equipment_commercial_meta($id);
         $rows[] = [
             'id' => $id,
             'name' => $name,
@@ -109,13 +36,7 @@ function rt_seed_catalog(): array
             'specs' => array_merge([
                 'Brand' => $brand,
                 'Model' => $model,
-                'Estimated Price (USD)' => '$' . number_format((float)$m['price'], 2),
-                'Unit Price USD' => (string)$m['price'],
-                'Weight (kg)' => $m['weight'] . ' kg',
-                'Power Draw (W)' => $m['power'] . ' W',
-                'Rack Units' => $m['ru'] > 0 ? $m['ru'] . 'U' : 'None',
-                'Equipment Status' => 'Commercial market specification',
-                'Data status' => 'Verified against manufacturer specifications',
+                'Data status' => 'Unverified planning data; check the manufacturer documentation',
             ], $specs),
             'ownerId' => null,
         ];
@@ -529,7 +450,7 @@ function rt_seed_catalog(): array
         [$port('end-a', 'IEC C13 Female', 'IEC C13/C14', 'bidirectional', 'power'), $port('end-b', 'NEMA 5-15P Male', 'AC unspecified', 'bidirectional', 'power')], [.060, .060, .020],
         ['Length' => 'Unknown; enter nominal length on routed cable', 'Wire Gauge' => '14 AWG heavy-duty 3-conductor SJT wire', 'Rating' => '15 Amperes / 125 Volts (1875 Watts continuous)']);
 
-    return $rows;
+    return array_merge($rows, rt_seed_catalog_expansion());
 }
 
 function rt_seed_templates(): array

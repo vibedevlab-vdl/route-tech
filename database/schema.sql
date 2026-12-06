@@ -16,6 +16,16 @@ CREATE TABLE IF NOT EXISTS `users` (
   KEY `idx_users_google_id` (`google_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Only server-verified Google identities are stored here. Legacy users.google_id is not trusted.
+CREATE TABLE IF NOT EXISTS `google_identities` (
+  `subject` VARCHAR(128) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `user_id` VARCHAR(64) NOT NULL,
+  `created_at` VARCHAR(64) NOT NULL,
+  PRIMARY KEY (`subject`),
+  UNIQUE KEY `google_identity_user` (`user_id`),
+  CONSTRAINT `google_identity_owner` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- 2. Catalog Table (Definitions of equipment)
 CREATE TABLE IF NOT EXISTS `catalog` (
   `id` VARCHAR(64) NOT NULL,

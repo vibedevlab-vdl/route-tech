@@ -1,0 +1,27 @@
+/* Direct page printing is separate from the existing quotation/label dialogs. */
+@media print {
+  dialog.modal[open] p { color:#111!important; }
+  .cable-tag-card { box-shadow:none!important; }
+  body:not(:has(dialog[open])) * { visibility:visible!important; }
+  body:not(:has(dialog[open]))>.app-body { display:block!important; margin:0!important; min-height:0; }
+  body:not(:has(dialog[open])) :is(.topbar,.app-footer,.workspace-panels,.workspace-toolbar,.sidebar,.toolbar,.sidebar-scrim,.skip-link,.toast-stack,.modal,.page-heading>.button-row,.planning-actions) { display:none!important; }
+  body:not(:has(dialog[open])) :is(.main-content,.panel,.document-panel,.table-scroll,.planning-table,.page-heading) { width:100%; max-width:none; max-height:none!important; min-height:0; overflow:visible!important; margin-left:0; margin-right:0; padding-left:0; padding-right:0; background:white!important; color:#111!important; box-shadow:none!important; border:0; }
+  body:not(:has(dialog[open])) .main-content { margin:0; padding:0; }
+  body:not(:has(dialog[open])) :is(h1,h2,h3,p,span,small,strong,label,li) { color:#111!important; text-shadow:none!important; }
+  body:not(:has(dialog[open])) .page-heading { padding-top:0; margin-bottom:10px; }
+  body:not(:has(dialog[open])) .page-heading h1 { font-size:24px; }
+  body:not(:has(dialog[open])) .print-context { display:block; color:#111; font-size:13px; font-weight:600; margin:10px 0 18px; }
+  body:not(:has(dialog[open])) .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:18px; }
+  body:not(:has(dialog[open])) .stat-card { background:#fff!important; color:#111!important; box-shadow:none; border:1px solid #aaa; padding:10px; break-inside:avoid; }
+  body:not(:has(dialog[open])) .stat-card strong { font-size:18px!important; }
+  body:not(:has(dialog[open])) :is(.stat-card small,.stat-card>span) { font-size:9px!important; }
+  body:not(:has(dialog[open])) table { width:100%; min-width:0!important; font-size:10px!important; border-collapse:collapse; }
+  body:not(:has(dialog[open])) th,body:not(:has(dialog[open])) td { padding:8px 5px!important; font-size:10px!important; color:#111!important; background:white!important; border-bottom:1px solid #bbb!important; white-space:normal!important; overflow-wrap:anywhere; }
+  body:not(:has(dialog[open])) td :is(strong,span,small) { font-size:10px!important; }
+  body:not(:has(dialog[open])) th { position:static!important; background:#eee!important; }
+  body:not(:has(dialog[open])) thead { display:table-header-group; }
+  body:not(:has(dialog[open])) tr { break-inside:avoid; }
+  body:not(:has(dialog[open])) .badge { background:white!important; border:1px solid #999; color:#111!important; white-space:normal; font-size:9px!important; }
+  body:not(:has(dialog[open])) :is(input,select,textarea) { background:white!important; color:#111!important; border-color:#aaa!important; box-shadow:none!important; font-size:10px!important; }
+  body:not(:has(dialog[open])) .planning-summary { background:#fff; border:1px solid #aaa; break-inside:avoid; }
+}

@@ -12,12 +12,13 @@ try {
     if(in_array($method,['POST','PUT','PATCH','DELETE'],true))rt_check_csrf();
     if($route==='bootstrap'&&$method==='GET') {
         $user=rt_current_user();$catalog=rt_catalog($user);
-        $gid=rt_db()->query("SELECT value FROM settings WHERE `key`='google_client_id'")->fetchColumn();
-        $googleClientId = ($gid !== false && is_string($gid)) ? $gid : (getenv('GOOGLE_CLIENT_ID') ?: '');
-        rt_json(['user'=>$user,'csrf'=>rt_csrf(),'catalog'=>$catalog,'categories'=>rt_categories($catalog),'templates'=>rt_templates(),'settings'=>['brand'=>rt_db()->query("SELECT value FROM settings WHERE `key`='brand'")->fetchColumn(),'googleClientId'=>$googleClientId],'adminAvailable'=>(int)rt_db()->query('SELECT COUNT(*) FROM users')->fetchColumn()===0]);
+        $googleClientId=rt_google_client_id();
+        rt_json(['user'=>$user,'csrf'=>rt_csrf(),'catalog'=>$catalog,'categories'=>rt_categories($catalog),'templates'=>rt_templates(),'settings'=>['brand'=>rt_db()->query("SELECT value FROM settings WHERE `key`='brand'")->fetchColumn(),'googleClientId'=>$googleClientId,'googleEnabled'=>rt_google_ready()],'adminAvailable'=>(int)rt_db()->query('SELECT COUNT(*) FROM users')->fetchColumn()===0]);
     }
     if($route==='auth/register'&&$method==='POST')rt_json(rt_register(rt_body()),201);
     if($route==='auth/login'&&$method==='POST')rt_json(rt_login(rt_body()));
+    if($route==='auth/google/challenge'&&$method==='POST')rt_json(rt_google_challenge());
+    if($route==='auth/google/link'&&$method==='POST')rt_json(rt_google_link(rt_body()));
     if($route==='auth/google'&&$method==='POST')rt_json(rt_google_login(rt_body()));
     if($route==='auth/logout'&&$method==='POST')rt_json(rt_logout());
     if($route==='auth/profile'&&$method==='POST')rt_json(rt_profile(rt_body()));

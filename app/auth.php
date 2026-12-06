@@ -18,7 +18,7 @@ function rt_check_csrf(): void {
     $token=$_SERVER['HTTP_X_CSRF_TOKEN']??'';
     if (!is_string($token) || !hash_equals(rt_csrf(),$token)) rt_fail(403,'Security token expired or missing. Refresh the page and try again.');
 }
-function rt_user_public(array $row): array { return ['id'=>$row['id'],'name'=>$row['name'],'email'=>$row['email'],'role'=>$row['role'],'google_id'=>$row['google_id']??null,'preferences'=>json_decode($row['preferences'],true,32,JSON_THROW_ON_ERROR) ?: new stdClass()]; }
+function rt_user_public(array $row): array { return ['id'=>$row['id'],'name'=>$row['name'],'email'=>$row['email'],'role'=>$row['role'],'googleConnected'=>rt_google_has_identity($row['id']),'preferences'=>json_decode($row['preferences'],true,32,JSON_THROW_ON_ERROR) ?: new stdClass()]; }
 function rt_current_user(): ?array {
     if (empty($_SESSION['user_id'])) return null;
     $query=rt_db()->prepare('SELECT * FROM users WHERE id=?'); $query->execute([$_SESSION['user_id']]); $row=$query->fetch();
@@ -28,109 +28,11 @@ function rt_current_user(): ?array {
 function rt_require_user(): array { return rt_current_user() ?? rt_fail(401,'Sign in to access your projects and custom devices.'); }
 function rt_require_admin(): array { $user=rt_require_user(); if ($user['role']!=='admin') rt_fail(403,'Administrator access required.');return $user; }
 function rt_authenticate(array $row): array {
+    unset($_SESSION['google_nonces'],$_SESSION['google_link']);
     session_regenerate_id(true); $_SESSION['user_id']=$row['id']; $_SESSION['csrf']=bin2hex(random_bytes(32));
     return ['user'=>rt_user_public($row),'csrf'=>rt_csrf()];
 }
 function rt_email(mixed $email): string { $email=strtolower(rt_text($email,'Email',254,true)); if (!filter_var($email,FILTER_VALIDATE_EMAIL)) rt_fail(422,'Enter a valid email address.');return $email; }
-function rt_base64url_decode(string $data): string|false {
-    $remainder = strlen($data) % 4;
-    if ($remainder) {
-        $padlen = 4 - $remainder;
-        $data .= str_repeat('=', $padlen);
-    }
-    return base64_decode(strtr($data, '-_', '+/'));
-}
-function rt_verify_google_token(string $idToken): ?array {
-    $parts = explode('.', $idToken);
-    if (count($parts) !== 3) return null;
-    $payloadJson = rt_base64url_decode($parts[1]);
-    if (!$payloadJson) return null;
-    $payload = json_decode($payloadJson, true);
-    if (!is_array($payload) || empty($payload['sub']) || empty($payload['email'])) return null;
-    $iss = $payload['iss'] ?? '';
-    if ($iss !== 'accounts.google.com' && $iss !== 'https://accounts.google.com') return null;
-    if (isset($payload['exp']) && (int)$payload['exp'] < (time() - 300)) return null;
-
-    if (function_exists('curl_init') && !defined('ROUTETECH_OFFLINE_TESTS')) {
-        $ch = curl_init('https://oauth2.googleapis.com/tokeninfo?id_token=' . urlencode($idToken));
-        curl_setopt_array($ch, [
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT => 3,
-            CURLOPT_SSL_VERIFYPEER => true,
-        ]);
-        $resp = curl_exec($ch);
-        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
-        if ($code === 200 && is_string($resp)) {
-            $verified = json_decode($resp, true);
-            if (is_array($verified) && !empty($verified['email'])) {
-                return $verified;
-            }
-        }
-    }
-    return $payload;
-}
-function rt_google_login(array $body): array {
-    $credential = $body['credential'] ?? $body['id_token'] ?? null;
-    $email = null;
-    $name = null;
-    $googleId = null;
-
-    if (is_string($credential) && trim($credential) !== '') {
-        $verified = rt_verify_google_token($credential);
-        if (!$verified) rt_fail(401, 'Invalid or expired Google authentication token.');
-        $email = $verified['email'] ?? null;
-        $name = $verified['name'] ?? ($verified['given_name'] ?? 'Google User');
-        $googleId = $verified['sub'] ?? null;
-    } elseif (!empty($body['email'])) {
-        $email = $body['email'];
-        $name = $body['name'] ?? 'Google User';
-        $googleId = $body['google_id'] ?? ('google_sim_' . substr(hash('sha256', (string)$email), 0, 16));
-    } else {
-        rt_fail(422, 'Google authentication token or account is required.');
-    }
-
-    $email = rt_email($email);
-    $name = rt_text($name, 'Name', 120, false) ?: 'Google User';
-    $googleId = is_string($googleId) ? substr(trim($googleId), 0, 128) : null;
-    rt_auth_check_limit($email);
-
-    $user = rt_transaction(function(PDO $db) use($name, $email, $googleId) {
-        if ($db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
-            $db->query("SELECT value FROM settings WHERE `key`='brand' FOR UPDATE")->fetchColumn();
-        }
-        $q = $db->prepare('SELECT * FROM users WHERE (google_id IS NOT NULL AND google_id=?) OR email=? LIMIT 1');
-        $q->execute([$googleId ?? '', $email]);
-        $row = $q->fetch();
-
-        if ($row) {
-            if ($googleId && empty($row['google_id'])) {
-                $db->prepare('UPDATE users SET google_id=? WHERE id=?')->execute([$googleId, $row['id']]);
-                $row['google_id'] = $googleId;
-            }
-            return $row;
-        }
-
-        $role = (int)$db->query('SELECT COUNT(*) FROM users')->fetchColumn() === 0 ? 'admin' : 'user';
-        $row = [
-            'id' => rt_id('user'),
-            'name' => $name,
-            'email' => $email,
-            'google_id' => $googleId,
-            'password_hash' => password_hash(bin2hex(random_bytes(32)), PASSWORD_DEFAULT),
-            'role' => $role,
-            'preferences' => '{}',
-            'created_at' => rt_now()
-        ];
-        $db->prepare('INSERT INTO users(id,name,email,google_id,password_hash,role,preferences,created_at) VALUES (:id,:name,:email,:google_id,:password_hash,:role,:preferences,:created_at)')->execute($row);
-        return $row;
-    });
-
-    rt_db()->prepare('DELETE FROM login_attempts WHERE bucket=?')->execute([hash('sha256', 'email|' . $email)]);
-    $result = rt_authenticate($user);
-    rt_audit('auth.google', $user['id']);
-    return $result;
-}
 function rt_auth_buckets(string $email): array {
     $ip=$_SERVER['REMOTE_ADDR']??'local';
     return [hash('sha256','email|'.$email)=>8,hash('sha256','ip|'.$ip)=>40];

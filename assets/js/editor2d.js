@@ -80,26 +80,37 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
   function status(cable) {
     try { return validateConnection(cable, graph, catalog).status; } catch { return 'unknown'; }
   }
+  function keepLayerFocus(layer) {
+    const active=document.activeElement;
+    if(!layer.contains(active))return ()=>{};
+    const port=active.closest('[data-port]'),node=active.closest('[data-node]'),cable=active.closest('.rt-cable');
+    const selector=port?`[data-device="${CSS.escape(port.dataset.device)}"][data-port="${CSS.escape(port.dataset.port)}"]`:node?`[data-node="${CSS.escape(node.dataset.node)}"] .rt-device-select`:cable?`.rt-cable[data-cable="${CSS.escape(cable.dataset.cable)}"]`:null;
+    return ()=>{if(selector)(layer.querySelector(selector)||svg).focus({preventScroll:true});};
+  }
   function renderNodes() {
+    const restoreFocus=keepLayerFocus(nodesLayer);
     nodesLayer.innerHTML = graph.devices.filter(device => !device.hidden).map(device => {
       const def = definition(device), [left, right] = columns(device), dimensions = size(device);
       const selected = selection?.type === 'device' && selection.id === device.id;
       const accent = COLORS[(def.ports || []).find(port => port.signal !== 'power')?.signal] || '#8b9ab8';
       const ports = (items, isRight) => items.map((port, i) => {
         const connected = graph.cables.some(cable => (cable.sourceDeviceId === device.id && cable.sourcePortId === port.id) || (cable.targetDeviceId === device.id && cable.targetPortId === port.id));
-        return `<g class="rt-port${wire?.deviceId === device.id && wire.portId === port.id ? ' is-wiring' : ''}" data-device="${esc(device.id)}" data-port="${esc(port.id)}" role="button" tabindex="0" aria-label="${esc(`${device.label}: ${port.label}, ${port.direction}, ${port.connector}`)}" transform="translate(${isRight ? WIDTH : 0},${84 + i * 28})"><title>${esc(`${port.label} · ${port.connector} · ${port.direction} · ${port.signal}${connected ? ' · connected' : ''}`)}</title><circle class="rt-port-hit" r="13" fill="transparent"/><circle class="rt-port-ring" r="5" fill="${connected ? COLORS[port.signal] || '#93a4bc' : '#122137'}" stroke="${COLORS[port.signal] || '#93a4bc'}" stroke-width="2"/><text x="${isRight ? -13 : 13}" y="4" fill="#b6c4d7" font-size="10" text-anchor="${isRight ? 'end' : 'start'}">${esc(port.label.length > 17 ? port.label.slice(0, 16) + '…' : port.label)}</text></g>`;
+        return `<g class="rt-port${wire?.deviceId === device.id && wire.portId === port.id ? ' is-wiring' : ''}" data-device="${esc(device.id)}" data-port="${esc(port.id)}" role="button" tabindex="0" aria-label="${esc(`${port.label.length > 17 ? port.label.slice(0,16)+'…' : port.label}, ${device.label}: ${port.label}, ${port.direction}, ${port.connector}`)}" transform="translate(${isRight ? WIDTH : 0},${84 + i * 28})"><title>${esc(`${port.label} · ${port.connector} · ${port.direction} · ${port.signal}${connected ? ' · connected' : ''}`)}</title><circle class="rt-port-hit" r="13" fill="transparent"/><circle class="rt-port-ring" r="5" fill="${connected ? COLORS[port.signal] || '#93a4bc' : '#122137'}" stroke="${COLORS[port.signal] || '#93a4bc'}" stroke-width="2"/><text x="${isRight ? -13 : 13}" y="4" fill="#b6c4d7" font-size="10" text-anchor="${isRight ? 'end' : 'start'}">${esc(port.label.length > 17 ? port.label.slice(0, 16) + '…' : port.label)}</text></g>`;
       }).join('');
-      return `<g class="rt-device-node${selected ? ' is-selected' : ''}${device.locked ? ' is-locked' : ''}" data-node="${esc(device.id)}" transform="translate(${number(device.position?.x)},${number(device.position?.y)})" role="button" tabindex="0" aria-label="${esc(device.label || def.name)}${device.locked ? ', locked' : ''}">
+      return `<g class="rt-device-node${selected ? ' is-selected' : ''}${device.locked ? ' is-locked' : ''}" data-node="${esc(device.id)}" transform="translate(${number(device.position?.x)},${number(device.position?.y)})" role="group" aria-label="${esc(device.label || def.name)}">
+        <g class="rt-device-select" role="button" tabindex="0" aria-pressed="${selected}" aria-labelledby="${id}-${esc(device.id)}-name ${id}-${esc(device.id)}-category">
         <rect class="rt-node-body" x="0" y="0" width="${WIDTH}" height="${dimensions.height}" rx="12" fill="#14233a" stroke="${selected ? '#8b80ff' : '#31445e'}" stroke-width="${selected ? 2 : 1}" filter="url(#${id}-shadow)"/>
         <path d="M12 1H${WIDTH - 12}" stroke="${accent}" stroke-opacity=".6"/>
         <rect x="14" y="15" width="34" height="34" rx="8" fill="${accent}" fill-opacity=".1"/>
         <g transform="translate(19,20)" fill="none" stroke="${accent}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${ICONS[def.kind] || ICONS.default}</g>
-        <text x="59" y="29" fill="#eef3fc" font-size="12" font-weight="600">${esc((device.label || def.name).length > 23 ? (device.label || def.name).slice(0, 22) + '…' : device.label || def.name)}</text>
-        <text x="59" y="45" fill="#7f96b3" font-size="9.5">${esc(def.category || def.kind || 'Equipment')}${device.locked ? ' · Locked' : ''}</text>
+        <text id="${id}-${esc(device.id)}-name" x="59" y="29" fill="#eef3fc" font-size="12" font-weight="600">${esc((device.label || def.name).length > 23 ? (device.label || def.name).slice(0, 22) + '…' : device.label || def.name)}</text>
+        <text id="${id}-${esc(device.id)}-category" x="59" y="45" fill="#7f96b3" font-size="9.5">${esc(def.category || def.kind || 'Equipment')}${device.locked ? ' · Locked' : ''}</text>
         <line x1="0" x2="${WIDTH}" y1="62" y2="62" stroke="#293c54"/>
+        </g>
         ${left.length + right.length ? ports(left, false) + ports(right, true) : '<text x="122" y="88" fill="#768ca8" font-size="10" text-anchor="middle">No signal ports</text>'}
       </g>`;
     }).join('');
+    restoreFocus();
   }
   function cableSignal(cable) {
     const dev = graph.devices.find(d => d.id === cable.sourceDeviceId);
@@ -108,6 +119,7 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
     return port?.signal || (cable.type === 'Power' ? 'power' : ['XLR', 'TRS'].includes(cable.type) ? 'audio' : cable.type === 'HDMI' ? 'video' : 'data');
   }
   function renderCables() {
+    const restoreFocus=keepLayerFocus(cablesLayer);
     cablesLayer.innerHTML = graph.cables.map(cable => {
       const from = portPoint(cable.sourceDeviceId, cable.sourcePortId), to = portPoint(cable.targetDeviceId, cable.targetPortId);
       if (!from || !to) return '';
@@ -130,6 +142,7 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
         <text x="${middle.x}" y="${middle.y + 3.5}" text-anchor="middle" fill="${color}" font-size="9" opacity="${matchesFilter ? 1 : 0.2}">${esc(label.length > 27 ? label.slice(0, 26) + '…' : label)}</text>
       </g>`;
     }).join('');
+    restoreFocus();
   }
   function render() {
     if (destroyed) return;
@@ -184,7 +197,7 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
   function down(event) {
     if (![0, 1].includes(event.button)) return;
     svg.focus({ preventScroll: true });
-    const port = event.target.closest('[data-port]'), node = event.target.closest('[data-node]'), cable = event.target.closest('[data-cable]');
+    const port = event.target.closest('[data-port]'), node = event.target.closest('[data-node]'), cable = event.target.closest('.rt-cable[data-cable]');
     if (port && event.button === 0 && !spacePressed) {
       event.preventDefault();
       const target = { deviceId: port.dataset.device, portId: port.dataset.port };
@@ -204,7 +217,7 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
         cable.classList.toggle('is-severed');
         cable.querySelectorAll('path.rt-cable-line').forEach(p => p.classList.toggle('rt-cable-severed'));
         const isCut = cable.classList.contains('is-severed');
-        announce(isCut ? 'Cable severed (Fault injected).' : 'Cable restored.');
+        announce(isCut ? 'Connection marked interrupted in this preview.' : 'Connection restored in this preview.');
         root.dispatchEvent(new CustomEvent('rt:simulate-cut', { bubbles: true, detail: { cableId: cid, severed: isCut } }));
         return;
       }
@@ -287,7 +300,8 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
   let spacePressed = false;
   function keydown(event) {
     if (event.target.closest('input,textarea,select')) return;
-    if (event.code === 'Space') { event.preventDefault(); spacePressed = true; root.classList.add('is-pan-ready'); }
+    if ((event.key==='Enter'||event.code==='Space')&&event.target.closest('button,a,summary')) return;
+    if (event.code === 'Space' && !event.target.closest('.rt-port,.rt-device-select,.rt-cable')) { event.preventDefault(); spacePressed = true; root.classList.add('is-pan-ready'); }
     if (event.key === 'Escape') { cancelWire(); setSelection(null); }
     if (event.key === 'Delete' || event.key === 'Backspace') { event.preventDefault(); event.stopPropagation(); removeSelected(); }
     if (event.key.toLowerCase() === 'f' && !event.metaKey && !event.ctrlKey) { event.preventDefault(); fit(); }
@@ -311,8 +325,9 @@ export function mountEditor(container, { graph: initial, catalog, onChange = () 
       }
       return;
     }
-    if (event.key === 'Enter') {
-      const port = event.target.closest('[data-port]'), node = event.target.closest('[data-node]'), cable = event.target.closest('[data-cable]');
+    if ((event.key === 'Enter' || event.code === 'Space') && event.target.closest('.rt-port,.rt-device-select,.rt-cable')) {
+      event.preventDefault();
+      const port = event.target.closest('[data-port]'), node = event.target.closest('[data-node]'), cable = event.target.closest('.rt-cable[data-cable]');
       if (port) { event.preventDefault(); const target = { deviceId: port.dataset.device, portId: port.dataset.port }; if (wire) connect(target); else { wire = target; announce('Tab to another port and press Enter to connect. Escape cancels.'); renderNodes(); } }
       else if (node) setSelection({ type: 'device', id: node.dataset.node });
       else if (cable) setSelection({ type: 'cable', id: cable.dataset.cable });

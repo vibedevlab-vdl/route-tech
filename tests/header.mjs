@@ -1,0 +1,83 @@
+/* Optional browser tooling. Only reads the XAMPP installation; never creates data.
+ * PLAYWRIGHT_PATH=/absolute/path/to/playwright/index.mjs node tests/header.mjs
+ */
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+const {chromium}=await import(process.env.PLAYWRIGHT_PATH||'playwright');
+const artifacts=fileURLToPath(new URL('./artifacts/',import.meta.url));
+await mkdir(artifacts,{recursive:true});
+const browser=await chromium.launch({executablePath:process.env.CHROME_BINARY||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
+let checks=0;const errors=[];
+const check=(value,label)=>{assert.ok(value,label);checks++;console.log(`PASS ${label}`);};
+try {
+  const page=await browser.newPage({viewport:{width:1440,height:1000}});
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(process.env.ROUTETECH_URL||'http://localhost/route-tech/',{waitUntil:'networkidle'});
+  await page.locator('#popular-equipment .equipment-card').first().waitFor();
+  const input=page.locator('#global-search'),results=page.locator('#search-results');
+  await input.focus();
+  check(await results.isVisible(),'empty search offers useful quick links');
+  check(await input.getAttribute('aria-expanded')==='true','search announces expanded state');
+  await input.fill('camera');
+  check(await results.locator('[data-device]').count()>0,'search finds equipment');
+  await input.press('ArrowDown');
+  check(await results.locator('.search-result').first().evaluate(el=>el===document.activeElement),'ArrowDown enters results');
+  await page.keyboard.press('Escape');
+  check(await results.isHidden()&&await input.evaluate(el=>el===document.activeElement),'Escape dismisses results and restores search focus');
+  await input.fill('no-match-729zz');
+  check((await results.textContent()).includes('No results'),'empty results explain the outcome');
+  await input.fill('<img src=x onerror=alert(1)>');
+  check(await results.locator('img').count()===0&&(await results.textContent()).includes('<img'),'search treats HTML-like queries as text');
+  await page.locator('#search-clear').click();
+  check(await input.inputValue()===''&&await results.isVisible(),'clear search returns to quick links');
+  await input.fill('');await page.keyboard.press('Tab');
+  await page.locator('.hero h1').click();
+  check(await results.isHidden()&&await input.getAttribute('aria-expanded')==='false','outside click dismisses search and updates accessibility state');
+  await page.keyboard.press('Control+k');
+  check(await input.evaluate(el=>el===document.activeElement),'Ctrl K opens search');
+  await page.keyboard.press('Escape');await input.fill('camera');
+  await input.press('ArrowDown');await page.keyboard.press('Enter');
+  check(await page.locator('#app-dialog').isVisible()&&await results.isHidden(),'keyboard selection opens equipment details');
+  await page.keyboard.press('Control+k');
+  check(await page.locator('#app-dialog').evaluate(el=>el.contains(document.activeElement)),'search shortcut does not steal focus from an open dialog');
+  await page.locator('#modal-close').click();await input.fill('');await input.press('Escape');await page.locator('.hero h1').click();
+  await page.screenshot({path:artifacts+'dashboard-header.png',fullPage:true});
+  await page.evaluate(()=>window.scrollTo(0,700));
+  check(Math.abs((await page.locator('.topbar').boundingBox()).y)<2,'header remains available when scrolling');
+  for(const width of [1440,1280,1024,768,600,390,320]) {
+    await page.setViewportSize({width,height:900});await page.evaluate(()=>window.scrollTo(0,0));
+    check(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`dashboard fits ${width}px`);
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#mobile-menu').click();
+  check(await page.locator('#mobile-menu').getAttribute('aria-expanded')==='true','mobile menu announces open state');
+  check(await page.locator('#sidebar').evaluate(el=>el.contains(document.activeElement)),'mobile menu receives keyboard focus');
+  await page.locator('#sidebar-account').focus();await page.keyboard.press('Tab');
+  check(await page.locator('.brand').evaluate(el=>el===document.activeElement),'mobile navigation keeps Tab inside the drawer');
+  await page.keyboard.press('Escape');
+  check(await page.locator('#mobile-menu').evaluate(el=>el===document.activeElement),'Escape closes mobile navigation and restores its trigger');
+  check(await page.locator('#sidebar').evaluate(el=>el.inert),'closed mobile navigation is excluded from keyboard focus');
+  await page.locator('#mobile-menu').click();await page.setViewportSize({width:1440,height:1000});
+  check(await page.locator('.app-body').evaluate(el=>!el.inert)&&await page.locator('#sidebar').evaluate(el=>!el.inert),'resizing an open drawer restores desktop interaction');
+  await page.locator('#collapse-sidebar').click();await page.setViewportSize({width:390,height:844});
+  await page.locator('#mobile-menu').click();
+  check(await page.locator('.nav-item.active span').isVisible(),'collapsed desktop preference does not hide mobile navigation labels');
+  await page.keyboard.press('Escape');
+  await input.focus();await input.fill('camera');
+  const panel=await results.boundingBox();
+  check(panel.x>=0&&panel.x+panel.width<=390,'mobile search panel stays within the screen');
+  await page.screenshot({path:artifacts+'search-mobile.png'});
+  await page.keyboard.press('Escape');await input.fill('');await input.press('Escape');await page.locator('.hero h1').click();
+  await page.screenshot({path:artifacts+'dashboard-mobile.png',fullPage:true});
+  await page.setViewportSize({width:1440,height:1000});await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('.feature-card').first().hover();
+  check(await page.locator('.feature-card').first().evaluate(el=>['none','matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(el).transform)),'reduced motion avoids card movement');
+  await page.goto(new URL('?page=settings',page.url()).href,{waitUntil:'networkidle'});
+  await page.locator('#setting-sidebar').uncheck();await page.locator('#setting-sidebar').check();await page.locator('#collapse-sidebar').click();
+  check(!await page.locator('#setting-sidebar').isChecked()&&await page.locator('body').evaluate(el=>!el.classList.contains('sidebar-collapsed')),'sidebar button and settings preference stay in sync');
+  await page.locator('#setting-motion').check();await page.reload({waitUntil:'networkidle'});
+  check(await page.locator('html').evaluate(el=>el.classList.contains('reduce-motion')),'saved reduced-motion preference is restored after reload');
+  check(errors.length===0,'no browser runtime errors');
+  console.log(`${checks} header checks passed`);
+} finally {await browser.close();}

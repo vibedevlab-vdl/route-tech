@@ -67,7 +67,52 @@ function rt_validate_graph(array $graph, array $catalog): array
             else foreach($cable['waypoints'] as $point)foreach(['x','y','z'] as $axis)if(!is_array($point)||!$isNumber($point[$axis]??null)||abs($point[$axis])>100000)$errors[]=$context.' has an invalid waypoint coordinate.';
         }
     }
-    return array_values(array_unique($errors));
+    return array_values(array_unique(array_merge($errors, rt_validate_planning($graph, $instances))));
+}
+
+function rt_validate_planning(array $graph, array $instances): array
+{
+    $errors=[];
+    $amount=static fn($v,$max=1000000000000)=>$v===null||((is_int($v)||is_float($v))&&is_finite((float)$v)&&$v>=0&&$v<=$max);
+    if(array_key_exists('budget',$graph)) {
+        $b=$graph['budget'];
+        if(!is_array($b)) $errors[]='Budget must be an object.';
+        else {
+            if(!in_array($b['currency']??null,['IDR','USD','EUR','SGD'],true))$errors[]='Unsupported budget currency.';
+            if(!$amount($b['labor']??null)||!$amount($b['taxRate']??null,100))$errors[]='Budget labor and tax must be nonnegative numbers or null; tax cannot exceed 100%.';
+            $prices=$b['unitPrices']??[];
+            if(!is_array($prices)||count($prices)>2000)$errors[]='Budget supports at most 2,000 unit prices.';
+            else foreach($prices as $key=>$value)if(!is_string($key)||strlen($key)>300||!$amount($value))$errors[]='Unit prices must be numeric amounts or null with valid item keys.';
+        }
+    }
+    if(array_key_exists('packing',$graph)) {
+        $packing=$graph['packing'];
+        if(!is_array($packing)||count($packing)>2000)$errors[]='Packing must contain at most 2,000 entries.';
+        else foreach($packing as $key=>$entry) {
+            if(!is_string($key)||strlen($key)>300||!is_array($entry)){$errors[]='Invalid packing entry.';continue;}
+            if(!is_bool($entry['packed']??null)||!$amount($entry['weight']??null,100000))$errors[]='Packing state must be boolean and weight must be a nonnegative number or null.';
+            foreach(['case'=>180,'notes'=>1000] as $field=>$limit)if(!is_string($entry[$field]??null)||strlen($entry[$field])>$limit)$errors[]='Packing '.$field.' is invalid or too long.';
+        }
+    }
+    if(array_key_exists('rack',$graph)) {
+        $rack=$graph['rack'];
+        if(!is_array($rack)||!is_int($rack['capacity']??null)||$rack['capacity']<1||$rack['capacity']>60)$errors[]='Rack capacity must be an integer from 1 to 60 U.';
+        elseif(!is_array($rack['assignments']??null)||!array_is_list($rack['assignments'])||count($rack['assignments'])>500)$errors[]='Rack assignments must be a list of at most 500 devices.';
+        else {
+            $occupied=[];$assigned=[];
+            foreach($rack['assignments'] as $item) {
+                if(!is_array($item)||!is_string($item['deviceId']??null)||!isset($instances[$item['deviceId']])){$errors[]='Rack references a missing device.';continue;}
+                if(isset($assigned[$item['deviceId']]))$errors[]='A device can only be installed in the rack once.';
+                $assigned[$item['deviceId']]=true;
+                if(!is_int($item['startU']??null)||!is_int($item['units']??null)||$item['startU']<1||$item['units']<1||$item['startU']+$item['units']-1>$rack['capacity']){$errors[]='Rack device height and position must fit inside the rack.';continue;}
+                for($u=$item['startU'];$u<$item['startU']+$item['units'];$u++){
+                    if(isset($occupied[$u]))$errors[]='Rack devices overlap at U'.$u.'.';
+                    $occupied[$u]=true;
+                }
+            }
+        }
+    }
+    return $errors;
 }
 
 function rt_connection_end(array $cable, string $end, array $graph, array $catalog): ?array

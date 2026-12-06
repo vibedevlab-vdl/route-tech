@@ -1,6 +1,6 @@
 # Shared implementation contract
 
-All browser modules are plain ES modules. No Node build dependencies. PHP 8.2, native PDO SQLite. `api/index.php?route=...` routes, same-origin cookies. Mutation requests send `X-CSRF-Token` from bootstrap. JSON response objects as below; errors `{error: string, details?: any}` with proper HTTP status.
+All browser modules are plain ES modules. No Node build dependencies. PHP 8.2, native PDO MySQL by default; SQLite when explicitly configured. Database failure does not switch drivers. `api/index.php?route=...` routes, same-origin cookies. Mutation requests send `X-CSRF-Token` from bootstrap. JSON response objects as below; errors `{error: string, details?: any}` with proper HTTP status.
 
 ## Domain JSON
 `DeviceDefinition`: `{id,name,brand,model,category,kind,description,image,verification,dimensions:{width,depth,height},ports:PortDefinition[],specs:{[key]:string},ownerId?:string|null}`. dimensions in meters; generic/estimated explicitly. `kind` one of camera,switcher,capture,hub,microphone,mixer,computer,monitor,speaker,light,table,chair,rack,router,network,adapter,splitter,power,headphones,tripod,cable. image string local URL or empty; no arbitrary HTML. verification `unknown|user|verified`.
@@ -12,6 +12,14 @@ All browser modules are plain ES modules. No Node build dependencies. PHP 8.2, n
 `User`: `{id,name,email,role:'admin'|'user',preferences?:object}`.
 `Template`: `{id,name,description,category,graph}`.
 
+Optional graph planning fields:
+- `budget`: `{currency:'IDR'|'USD'|'EUR'|'SGD',unitPrices:{[rowKey]:number|null},labor:number|null,taxRate:number|null}`. A row key is `device:<definitionId>` or `cable:cable:<type>:<length|unknown>`. Zero is a known zero amount, null is unknown. Values come from user input; no seeded/default price inference. Import remaps device keys to new definition IDs.
+- `packing`: `{[rowKey]:{packed:boolean,case:string,weight:number|null,notes:string}}`. Weight is per unit in kg. Import remaps definition IDs.
+- `rack`: `{capacity:integer,assignments:[{deviceId,startU:integer,units:integer}]}`. Capacity 1–60 U; U1 is the bottom; assignments cannot overlap or reference absent devices.
+- A cable can store `routeEstimate:{meters,slackPercent,basis,points}` as a planning snapshot. Displayed estimates recompute from current device centres and waypoints with 15% slack. `length` remains the independent user-entered nominal length.
+
+These fields are version-1 optional extensions, persisted by the ordinary project revision-checked PUT and JSON export. Rack assignments are removed when their device is removed. Shared port verification requires administrator access.
+
 ## API contract
 - GET `bootstrap`: `{user,csrf,catalog,categories,templates,settings:{brand:string},adminAvailable:boolean}`. Public catalog/templates only; include user's custom definitions when logged in.
 - POST `auth/register` `{name,email,password}`; POST `auth/login` `{email,password}` -> `{user,csrf}`. First account admin, subsequent user. POST `auth/logout` -> `{ok:true,csrf}`. POST `auth/profile` `{name,preferences?}` -> `{user}`.
@@ -20,7 +28,7 @@ All browser modules are plain ES modules. No Node build dependencies. PHP 8.2, n
 - GET `catalog` -> `{catalog,categories}`. POST `catalog`, PUT `catalog/ID` body definition (without ownerId) -> `{device}`. Admin controls global catalog; user may create private customs; only owner/admin as appropriate may edit. DELETE `catalog/ID` -> `{ok:true}`; prevent loss of referenced data or preserve definitions.
 - POST `uploads` multipart `file` -> `{url,assetId}`; authenticated; raster PNG/JPEG/WebP and binary GLB only, bounded size, metadata/access stored. GET `media/ID` securely returns asset. No active SVG upload.
 - GET `admin` admin-only -> `{stats:{users,projects,devices,assets,unverified},users:User[],audit:[]}`. PUT `admin/users/ID` `{role}`; don't demote last admin/self accidentally. POST `admin/settings` `{brand}`.
-- GET `export` query `project=ID&format=json|csv|svg|pdf|xlsx&type=bom|cables|connections`; authenticated owner; native PHP binary/download output.
+- GET `export` query `project=ID&format=json|csv|svg|pdf|xlsx|dxf&type=bom|cables|connections`; authenticated owner; native PHP binary/download output. PNG rasterization, budget/packing CSV and browser-print documents are generated in the browser from the authorized project data. DXF uses schematic coordinates, not physical meters.
 - POST `import` `{name?,project:object}` accepts exported project package (schema validated, new project, never overwrite). Package `{format:'routetech',version:1,project:Project,definitions:DeviceDefinition[]}`. Definition ownership/ID collision handled explicitly, never overwrite global catalog.
 
 ## PHP modules (agent ownership)

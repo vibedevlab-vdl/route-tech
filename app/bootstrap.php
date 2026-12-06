@@ -6,6 +6,7 @@ require_once __DIR__ . '/seeds.php';
 require_once __DIR__ . '/domain.php';
 require_once __DIR__ . '/database.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/google_auth.php';
 require_once __DIR__ . '/projects.php';
 require_once __DIR__ . '/catalog.php';
 

@@ -1,0 +1,28 @@
+// Optional development check: node tests/planning.mjs. The app does not use Node.
+import assert from 'node:assert/strict';
+import {budgetSummary,estimateRoute,rackErrors,connectionCandidates,rowKey} from '../assets/js/planning.js';
+const rows = [{id:'cam',type:'device',quantity:2},{id:'cable:HDMI:unknown',type:'cable',quantity:1}];
+let b = budgetSummary(rows);
+assert.equal(b.total,null);assert.equal(b.subtotal,0);assert.equal(b.missing,4);
+b = budgetSummary(rows,{currency:'IDR',unitPrices:{[rowKey(rows[0])]:100,[rowKey(rows[1])]:0},labor:20,taxRate:10});
+assert.equal(b.total,242);assert.equal(b.missing,0);assert.equal(b.items[1].price,0);
+assert.equal(budgetSummary(rows,{unitPrices:{[rowKey(rows[0])]:'120'}}).items[0].price,null);
+const devices = [{id:'a',definitionId:'a',label:'Camera',transform:{x:0,y:0,z:0}},{id:'b',definitionId:'b',label:'Display',transform:{x:3,y:0,z:4}}];
+const cable = {sourceDeviceId:'a',targetDeviceId:'b',length:2};
+assert.equal(estimateRoute(cable,{devices}).meters,5.75);assert.equal(cable.length,2);
+assert.equal(estimateRoute({...cable,waypoints:[{x:3,y:0,z:0}]},{devices}).meters,8.05);
+assert.equal(estimateRoute({...cable,targetDeviceId:'missing'},{devices}),null);
+assert.deepEqual(rackErrors({capacity:4,assignments:[{deviceId:'a',startU:1,units:2},{deviceId:'b',startU:3,units:2}]},devices),[]);
+assert.ok(rackErrors({capacity:4,assignments:[{deviceId:'a',startU:1,units:3},{deviceId:'b',startU:3,units:2}]},devices).some(e=>e.includes('U3')));
+assert.ok(rackErrors({capacity:2,assignments:[{deviceId:'a',startU:2,units:2}]},devices).length);
+const catalog=[{id:'a',ports:[{id:'out',direction:'out',signal:'video',connector:'HDMI'}]},{id:'b',ports:[{id:'in',direction:'in',signal:'video',connector:'HDMI'}]}];
+let candidates=connectionCandidates({devices,cables:[]},catalog);
+assert.equal(candidates.length,1);assert.equal(candidates[0].cable.length,null);assert.equal(candidates[0].check.status,'unknown');
+assert.equal(connectionCandidates({devices,cables:[candidates[0].cable]},catalog).length,0);
+catalog[1].ports[0].connector='USB-C';
+assert.equal(connectionCandidates({devices,cables:[]},catalog).length,0);
+catalog[1].ports[0].connector='HDMI';catalog[1].ports[0].direction='out';
+assert.equal(connectionCandidates({devices,cables:[]},catalog).length,0);
+catalog[1].ports[0].direction='in';catalog[1].ports[0].signal='audio';
+assert.equal(connectionCandidates({devices,cables:[]},catalog).length,0);
+console.log('21 planning assertions passed.');
